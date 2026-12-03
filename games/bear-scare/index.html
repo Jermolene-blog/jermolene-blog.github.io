@@ -113,6 +113,54 @@ const POOL=[];for(let i=0;i<8;i++){const l=new THREE.PointLight(0xff9a48,0,10,2)
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<1?78:62;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
+/* ================= ink outline =================
+   A storybook ink line, after the BFCM skate game's outline pass (spike in analysis/spikes/ink-outline.html).
+   The scene renders to a multisampled target with a depth texture; one full-screen pass then draws silhouettes
+   (depth jumps) and creases (the second difference of 1/depth, which is zero across any flat wall, so the wallpaper
+   stays clean). Fixed pixel width with an uneven wobble that boils a few times a second, fading out with distance
+   so the far end of the corridor doesn't turn to scribble. Things that don't write depth (webs, glows) aren't inked.
+   On by default at 2 device pixels; ?ink=w sets another width, ?ink=0 turns it off. */
+const INK=(()=>{
+  const q=new URLSearchParams(location.search),v=q.get("ink");if(v==="0"||v==="off")return null;
+  const width=parseFloat(v)||2;
+  const rt=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4,depthTexture:new THREE.DepthTexture(1,1)});
+  const mat=new THREE.ShaderMaterial({
+    uniforms:{tColor:{value:rt.texture},tDepth:{value:rt.depthTexture},near:{value:camera.near},far:{value:camera.far},
+      res:{value:new THREE.Vector2(1,1)},ink:{value:new THREE.Color(0x120808)},width:{value:width},wobble:{value:.45},fade:{value:13},seed:{value:0}},
+    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:`uniform sampler2D tColor,tDepth;uniform float near,far,width,wobble,fade,seed;uniform vec2 res;uniform vec3 ink;varying vec2 vUv;
+      float lin(vec2 uv){float d=texture2D(tDepth,uv).x;return near*far/(far-d*(far-near));}
+      float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+      void main(){
+        vec2 q=gl_FragCoord.xy/24.+seed*17.3;
+        float w=width*(1.+wobble*(vn(q)*2.-1.));
+        vec2 px=w/res,uv=vUv+wobble*(vec2(vn(q*1.7),vn(q*1.7+9.))-.5)*2./res;
+        float zc=lin(uv),zl=lin(uv-vec2(px.x,0)),zr=lin(uv+vec2(px.x,0)),zd=lin(uv-vec2(0,px.y)),zu=lin(uv+vec2(0,px.y));
+        float sil=smoothstep(.04,.12,(max(max(zl,zr),max(zu,zd))-zc)/zc);
+        float ic=1./zc,cr=smoothstep(.006,.02,(abs(1./zl+1./zr-2.*ic)+abs(1./zu+1./zd-2.*ic))/ic);
+        float e=max(sil,cr)*(1.-smoothstep(fade*.5,fade,zc))*step(zc,far*.98);
+        gl_FragColor=vec4(mix(texture2D(tColor,vUv).rgb,ink,e),1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,depthTest:false,depthWrite:false});
+  const post=new THREE.Scene(),cam=new THREE.Camera();post.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),mat));
+  function size(){const p=renderer.getPixelRatio(),w=Math.round(innerWidth*p),h=Math.round(innerHeight*p);rt.setSize(w,h);mat.uniforms.res.value.set(w,h)}
+  addEventListener('resize',size);size();
+  return{u:mat.uniforms,render(t){mat.uniforms.seed.value=Math.floor(t*6);
+    renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(post,cam)}};
+})();
+
+/* ?stats: frame times (median and 95th percentile over 2 s), canvas size and ink state, in the bottom-left corner */
+const STATS=(()=>{
+  if(!new URLSearchParams(location.search).has('stats'))return null;
+  const el=document.createElement('div');el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;padding:6px 9px;border-radius:8px;background:#000a;color:#fff;font:13px ui-monospace,monospace;pointer-events:none;white-space:pre';
+  document.body.appendChild(el);let last=performance.now(),since=last,ft=[];
+  return{tick(){const now=performance.now();ft.push(now-last);last=now;if(now-since<2000)return;since=now;
+    const s=ft.sort((a,b)=>a-b),p=k=>s[Math.min(s.length-1,Math.floor(s.length*k))].toFixed(1);
+    el.textContent=`${INK?'ink '+INK.u.width.value:'no ink'}  ${renderer.domElement.width}×${renderer.domElement.height}\n${(1000*s.length/s.reduce((a,b)=>a+b,0)).toFixed(0)} fps  p50 ${p(.5)} ms  p95 ${p(.95)} ms`;ft=[]}};
+})();
+
 /* ================= canvas textures ================= */
 function mkCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return [c,c.getContext('2d')]}
 function toTex(c,rep=true){const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=MAXANI;return t}
@@ -592,7 +640,8 @@ function frame(){
   for(let i=actors.length-1;i>=0;i--){const a=actors[i];a.age+=dt;let keep=false;try{keep=a.update(dt,a.age)}catch(e){console.warn(e)}if(!keep){disposeObj(a.o);actors.splice(i,1)}}
   flashV*=Math.exp(-3*dt);$('flash').style.opacity=flashV.toFixed(3);
   if(ac&&state!=='start'&&t>nextAmb){nextAmb=t+rand(7,14);const r=Math.random();if(r<.45)play('creak',.07);else if(r<.7)play('moan',.06);else if(r<.85)play('squeak',.025)}
-  renderer.render(scene,camera);
+  if(INK)INK.render(t);else renderer.render(scene,camera);
+  if(STATS)STATS.tick();
 }
 
 /* ================= input / UI ================= */
