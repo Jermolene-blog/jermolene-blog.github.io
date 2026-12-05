@@ -21,6 +21,8 @@
 <meta name="theme-color" content="#050307">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="../pwa.js" defer></script>
+<!-- the bear: "Realistic Animated Bear 3D Model" by WildMesh 3D (CC BY 4.0), the same file as Bowling Bear's, as base64 in a script so the page works opened from disk -->
+<script src="bear-model.js"></script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Fredoka:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -55,6 +57,7 @@ html,body{height:100%;background:#050307;overflow:hidden;touch-action:none;-webk
 #start h1{font:400 min(19vmin,170px)/1 Creepster,fantasy;color:#cfe8b8;letter-spacing:.02em;text-shadow:0 0 30px rgba(140,255,120,.35),0 6px 0 #1b2b12}
 #play{width:min(30vmin,220px);height:min(30vmin,220px);border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffd98a,#e09a2a 60%,#8a4a0a);box-shadow:0 0 60px rgba(255,170,50,.55),inset 0 -8px 0 rgba(0,0,0,.25);display:grid;place-items:center;animation:pulse 1.4s ease-in-out infinite}
 #play svg{width:45%;height:45%;margin-left:8%}
+#start .credit{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font:12px/1.3 system-ui,sans-serif;color:#c8b8a8;opacity:.7}
 #start.hide{opacity:0;pointer-events:none;transition:opacity .6s}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:rgba(20,12,20,.85);color:#e8d7b5;font:15px system-ui,sans-serif;padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .3s;pointer-events:none}
 #toast.on{opacity:1}
@@ -71,12 +74,13 @@ html,body{height:100%;background:#050307;overflow:hidden;touch-action:none;-webk
 <button id="bMute" aria-label="Sound on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="mw" d="M16 9q2 3 0 6M18.5 6.5q4 5.5 0 11"/><path id="mx" d="M16 9l5 6M21 9l-5 6" style="display:none"/></svg></button>
 <button id="bReset" aria-label="Start again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button>
 </div>
-<div id="start"><h1>Bear Scare</h1><div id="play"><svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z" fill="#4a2600"/></svg></div></div>
+<div id="start"><h1>Bear Scare</h1><div id="play"><svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z" fill="#4a2600"/></svg></div><p class="credit">Bear: “Realistic Animated Bear 3D Model” by WildMesh 3D, CC BY 4.0</p></div>
 <div id="toast"></div>
 
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
 /* ================= CONFIG =================
  BEAR_GLB: URL of the bear model (.glb). A relative path works if bear.glb is published beside this page;
@@ -90,7 +94,7 @@ const CONFIG={
   SAMPLES:{moan:[],roar:[],boo:[],cackle:[],creak:[],squeak:[],rumble:[],woo:[],chime:[],boing:[],step:[],skitter:[]}
 };
 
-const W=3.2,H=3.4,TILE_W=H*512/768,L_MIN=11,L_MAX=14,STUB=6.5,R=1.3,STOP=3.0,SPEED=2.4,CAM_BACK=3.2,CAM_H=1.85,BEAR_H=1.3,FOG=0x050307;
+const W=3.2,H=3.4,TILE_W=H*512/768,L_MIN=11,L_MAX=14,STUB=6.5,R=1.3,STOP=3.0,SPEED=2.4,CAM_BACK=3.2,CAM_H=1.85,BEAR_H=1.3,BEAR_LEN=1.7,FOG=0x050307;
 const $=id=>document.getElementById(id);
 const rand=(a,b)=>a+Math.random()*(b-a),randInt=(a,b)=>Math.floor(rand(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)],chance=p=>Math.random()<p;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),V3=THREE.Vector3;
@@ -158,7 +162,7 @@ const STATS=(()=>{
   document.body.appendChild(el);let last=performance.now(),since=last,ft=[];
   return{tick(){const now=performance.now();ft.push(now-last);last=now;if(now-since<2000)return;since=now;
     const s=ft.sort((a,b)=>a-b),p=k=>s[Math.min(s.length-1,Math.floor(s.length*k))].toFixed(1);
-    el.textContent=`${INK?'ink '+INK.u.width.value:'no ink'}  ${renderer.domElement.width}×${renderer.domElement.height}\n${(1000*s.length/s.reduce((a,b)=>a+b,0)).toFixed(0)} fps  p50 ${p(.5)} ms  p95 ${p(.95)} ms`;ft=[]}};
+    el.textContent=`${INK?'ink '+INK.u.width.value:'no ink'}  ${renderer.domElement.width}Ã${renderer.domElement.height}\n${(1000*s.length/s.reduce((a,b)=>a+b,0)).toFixed(0)} fps  p50 ${p(.5)} ms  p95 ${p(.95)} ms`;ft=[]}};
 })();
 
 /* ================= canvas textures ================= */
@@ -428,26 +432,69 @@ class ProcBear{
   }
 }
 class GlbBear{
+  // The WildMesh bear from bear-model.js (shared with Bowling Bear and Trackaholic), or any rigged .glb dropped on the page.
+  // Faced along +z from its head and pelvis (not trusted from the file), scaled to BEAR_LEN nose to tail (a quadruped
+  // stands lower than the upright stand-in), and root motion stripped after measuring each clip's natural speed, so the
+  // gait whose speed is nearest the bear's is played at the rate that keeps its paws from sliding.
   constructor(gltf){
-    const inner=gltf.scene;this.g=new THREE.Group();const box=new THREE.Box3().setFromObject(inner),h=Math.max(.01,box.max.y-box.min.y),sc=BEAR_H*CONFIG.BEAR_SCALE/h;
-    inner.scale.setScalar(sc);inner.position.y=-box.min.y*sc;inner.rotation.y=CONFIG.BEAR_YAW;inner.traverse(o=>{if(o.isMesh)o.frustumCulled=false});this.g.add(inner);
-    this.mixer=new THREE.AnimationMixer(inner);const cl=gltf.animations,f=re=>cl.find(c=>re.test(c.name));
-    const clips={walk:f(/walk|run/i)||cl[0],idle:f(/idle|stand|breath/i)||cl[1]||cl[0],scared:f(/jump|scare|fear|hit/i),happy:f(/happy|cheer|dance|jump/i)};
-    this.a={};for(const k in clips)if(clips[k])this.a[k]=this.mixer.clipAction(clips[k]);
-    this.cur=null;this.timed=0;this.ph=0;this.jump=0;this.t=0;this.play('idle');
+    const model=gltf.scene,wrap=new THREE.Group();this.g=new THREE.Group();this.g.add(wrap);wrap.add(model);
+    model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const m=o.material;if(m){m.metalness=0;m.roughness=Math.max(.75,m.roughness??.8)}}});
+    model.updateMatrixWorld(true);
+    const B={};model.traverse(o=>{if(o.isBone)B[o.name.replace(/_\d+$/,'')]=o});
+    const quad=!!(B.RigHead&&B.RigPelvis);
+    if(quad){const f=B.RigHead.getWorldPosition(new V3()).sub(B.RigPelvis.getWorldPosition(new V3()));wrap.rotation.y=-Math.atan2(f.x,f.z)}
+    wrap.rotation.y+=CONFIG.BEAR_YAW;wrap.updateMatrixWorld(true);
+    const box=new THREE.Box3().setFromObject(model);
+    wrap.scale.setScalar(CONFIG.BEAR_SCALE*(quad?BEAR_LEN/Math.max(.01,box.max.z-box.min.z):BEAR_H/Math.max(.01,box.max.y-box.min.y)));
+    wrap.updateMatrixWorld(true);box.setFromObject(model);wrap.position.y=-box.min.y;wrap.updateMatrixWorld(true);
+    const rs=B.RigRoot?B.RigRoot.parent.getWorldScale(new V3()).x:1;
+    this.mixer=new THREE.AnimationMixer(model);const a=this.a={},nat=this.nat={};
+    for(const c of gltf.animations){const rt=c.tracks.find(t=>/RigRoot.*\.position$/.test(t.name));
+      if(rt){const v=rt.values,n=v.length;nat[c.name]=Math.hypot(v[n-3]-v[0],v[n-2]-v[1],v[n-1]-v[2])*rs/c.duration;c.tracks=c.tracks.filter(t=>t!==rt)}
+      a[c.name]=this.mixer.clipAction(c)}
+    const find=re=>Object.values(a).find(x=>re.test(x.getClip().name));
+    this.gaits=['Walk','Trot','Run'].filter(n=>a[n]&&nat[n]>.05).map(n=>a[n]);
+    if(!this.gaits.length){const w=find(/walk|run/i)||Object.values(a)[0];if(w){this.gaits=[w];nat[w.getClip().name]=SPEED}}
+    this.idle=a.Stand_Breathing_01||a.Stand_Idle_01||find(/idle|stand|breath/i)||this.gaits[0];
+    this.jumpA=a.CanonBall||find(/jump|scare|fear/i);
+    // head turns ride on top of the clip: the bones are put back to what the mixer last wrote before it runs again,
+    // since the mixer skips writing a value that hasn't changed (Bear Beat's hard-won gotcha)
+    this.turn=[[B.RigNeck1,.3],[B.RigNeck2,.3],[B.RigHead,.4]].filter(x=>x[0]);this.saved=this.turn.map(([b])=>b.quaternion.clone());
+    this.cur=null;this.oneShot=0;this.sc=0;this.hp=0;this.t=0;this.lookT=0;this.yaw=0;this.lastP=0;
+    this.play(this.idle);
   }
-  play(n){const a=this.a[n];if(!a||this.cur===n)return;a.reset().fadeIn(.25).play();if(this.cur&&this.a[this.cur])this.a[this.cur].fadeOut(.25);this.cur=n}
-  scared(d=1.4){this.jump=d;if(this.a.scared){this.play('scared');this.timed=d}}
-  happy(){this.jump=1;if(this.a.happy){this.play('happy');this.timed=1.1}}
-  look(){}
-  update(dt,speed){this.t+=dt;this.mixer.update(dt);
-    if(this.timed>0)this.timed-=dt;else{this.play(speed>.25?'walk':'idle');if(this.a.walk)this.a.walk.setEffectiveTimeScale(clamp(speed/SPEED,.4,1.3)*CONFIG.WALK_RATE)}
-    const p=this.ph;this.ph+=speed*dt*4.4;if(speed>.3&&Math.floor(p/Math.PI)!==Math.floor(this.ph/Math.PI))onStep(speed/SPEED);
-    let y=0,x=0;if(this.jump>0){this.jump-=dt;y=Math.max(0,Math.sin(this.jump*Math.PI*2))*.15;x=Math.sin(this.t*70)*.02}this.g.position.set(x,y,0)}
+  play(act,{loop=true,ts=1,fade=.3}={}){if(!act)return;act.timeScale=ts;if(this.cur===act&&loop)return;
+    act.reset();act.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,Infinity);act.clampWhenFinished=!loop;act.timeScale=ts;
+    act.enabled=true;act.setEffectiveWeight(1);act.fadeIn(fade).play();if(this.cur&&this.cur!==act)this.cur.fadeOut(fade);this.cur=act}
+  scared(d=1.4){this.sc=this.scD=d;if(this.jumpA){const ts=1.35;this.play(this.jumpA,{loop:false,ts,fade:.12});this.oneShot=this.jumpA.getClip().duration/ts}}
+  happy(){this.hp=1.1}
+  look(v){this.lookT=v}
+  gaitFor(speed){let best=this.gaits[0],bd=1e9;for(const g of this.gaits){const d=Math.abs(Math.log(speed/this.nat[g.getClip().name]));
+    if(d<bd-(g===this.cur?.15:0)){best=g;bd=d}}return best}
+  update(dt,speed){const t=this.t+=dt;
+    if(this.oneShot>0)this.oneShot-=dt;
+    else if(speed>.25){const g=this.gaitFor(speed);this.play(g,{ts:clamp(speed/this.nat[g.getClip().name],.5,2.2)*CONFIG.WALK_RATE})}
+    else this.play(this.idle,{fade:.4});
+    this.turn.forEach(([b],i)=>b.quaternion.copy(this.saved[i]));
+    this.mixer.update(dt);
+    this.turn.forEach(([b],i)=>this.saved[i].copy(b.quaternion));
+    // two footfalls per stride of whichever gait is playing
+    const c=this.cur;if(this.gaits.includes(c)&&speed>.3){const p=(c.time/c.getClip().duration)*2%1;if(p<this.lastP)onStep(clamp(speed/SPEED,0,1));this.lastP=p}
+    let y=0,x=0,hy=this.lookT*.6;
+    if(this.sc>0){this.sc-=dt;if(this.oneShot<=0)x=Math.sin(t*70)*.02;hy=Math.sin(t*3)>0?1:-1}
+    if(this.hp>0){this.hp-=dt;y=Math.abs(Math.sin(this.hp*Math.PI*2))*.22}
+    this.g.position.set(x,y,0);
+    this.yaw+=(hy-this.yaw)*(1-Math.exp(-6*dt));
+    if(Math.abs(this.yaw)>1e-3)for(const[b,k]of this.turn){b.parent.getWorldQuaternion(_pq);_q.setFromAxisAngle(UPV,this.yaw*k);
+      b.quaternion.premultiply(_pqi.copy(_pq).invert().multiply(_q).multiply(_pq))}
+  }
 }
+const _pq=new THREE.Quaternion(),_pqi=new THREE.Quaternion(),_q=new THREE.Quaternion(),UPV=new V3(0,1,0);
 const bearRoot=new THREE.Group();scene.add(bearRoot);let bear=new ProcBear();bearRoot.add(bear.g);
-function useBear(gltf){try{const nb=new GlbBear(gltf);bearRoot.remove(bear.g);bear=nb;bearRoot.add(nb.g);toast('Bear loaded')}catch(e){console.warn(e);toast('That bear model did not load')}}
-if(CONFIG.BEAR_GLB)new GLTFLoader().load(CONFIG.BEAR_GLB,useBear,undefined,e=>{console.warn(e);toast('Bear model not found, using the stand-in')});
+function useBear(gltf,quiet){try{const nb=new GlbBear(gltf);bearRoot.remove(bear.g);bear=nb;bearRoot.add(nb.g);renderer.compile(scene,camera);if(!quiet)toast('Bear loaded')}catch(e){console.warn(e);toast('That bear model did not load')}}
+const gltfLoader=()=>new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+if(window.BOWLING_BEAR_GLB){const bin=Uint8Array.from(atob(window.BOWLING_BEAR_GLB),c=>c.charCodeAt(0));gltfLoader().parse(bin.buffer,'',g=>useBear(g,true),e=>console.warn('bear model',e))}
+else if(CONFIG.BEAR_GLB)gltfLoader().load(CONFIG.BEAR_GLB,useBear,undefined,e=>{console.warn(e);toast('Bear model not found, using the stand-in')});
 
 /* ================= audio ================= */
 let ac=null,master,revIn,noiseBuf,muted=!!LS.muted;const BUF={};
@@ -658,8 +705,8 @@ document.addEventListener('visibilitychange',()=>{if(!ac)return;document.hidden?
 let toastT;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2500)}
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',async e=>{e.preventDefault();for(const f of e.dataTransfer.files){const buf=await f.arrayBuffer();
-  if(/\.(glb|gltf)$/i.test(f.name))new GLTFLoader().parse(buf,'',useBear,err=>{console.warn(err);toast('That bear model did not load')});
-  else{initAudio();const k=(f.name.toLowerCase().match(/^[a-z]+/)||[''])[0];if(!(k in CONFIG.SAMPLES)){toast('Name sounds like moan1.m4a, roar.wav…');continue}try{const d=await ac.decodeAudioData(buf);(BUF[k]=BUF[k]||[]).push(d);toast(`Added ${k} sound`)}catch(er){toast('Could not read '+f.name)}}}});
+  if(/\.(glb|gltf)$/i.test(f.name))gltfLoader().parse(buf,'',useBear,err=>{console.warn(err);toast('That bear model did not load')});
+  else{initAudio();const k=(f.name.toLowerCase().match(/^[a-z]+/)||[''])[0];if(!(k in CONFIG.SAMPLES)){toast('Name sounds like moan1.m4a, roar.wavâ¦');continue}try{const d=await ac.decodeAudioData(buf);(BUF[k]=BUF[k]||[]).push(d);toast(`Added ${k} sound`)}catch(er){toast('Could not read '+f.name)}}}});
 
 /* prewarm shaders so the first scare doesn't stutter */
 newGame();
