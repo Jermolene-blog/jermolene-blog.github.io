@@ -136,7 +136,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
   <aside class="panel" id="panel">
     <div class="head">
       <h1>Spotty Sphericle</h1>
-      <p>Dots on a sphere, or a cube, a doughnut, a rippling water drop or a cloud, sized by Lambert light. Flick the image to send it spinning, or switch to light mode and drag to move the light.</p>
+      <p>Dots on a sphere, or a cube, a doughnut, a rippling water drop, a cloud or a flat disc, sized by Lambert light and an optional size pattern that can set their spacing too. Flick the image to send it spinning, or switch to light mode and drag to move the light.</p>
       <div class="actions">
         <button class="btn primary" id="exploreHead">Explore 8 ways</button>
         <button class="btn" id="rand">Randomise</button>
@@ -189,14 +189,15 @@ const DEF = {
   bg:'#000000', colorMode:'solid', lit:'#ffffff', shade:'#000000', palette:'rainbow', hueSat:0.9, hueLight:0.6,
   c1:'#ff3e8a', c2:'#ffb347', c3:'#3ddcff', c4:'#7a4dff', custStops:3,
   colorBy:'longitude', arms:21, repeats:1, offset:0, mirror:false, bands:0, drift:0, shadeMix:0.5, invert:false,
-  pat:'none', patN:16, patOff:0.67, patR:0.69, patSq:2, patTurn:1, patTwist:0, patCover:0.6, patMix:1, patInv:false
+  pat:'none', patN:16, patOff:0.67, patR:0.69, patSq:2, patTurn:1, patTwist:0, patCover:0.6, patMix:1, patInv:false,
+  sizeField:'none', fieldArms:3, fieldTwist:1.5, fieldWaves:3, fieldShape:'saw', fieldPhase:0, fieldCurve:1, fieldMin:0.2, fieldPole:0, fieldInv:false, pack:false, packFrom:'scatter', packGap:0, settle:0.6
 };
 
-const isCloud = s => s.form==='cloud', hasRipple = s => s.ripple!=='none', hasPat = s => s.pat!=='none';
+const isCloud = s => s.form==='cloud', hasRipple = s => s.ripple!=='none', hasPat = s => s.pat!=='none', hasField = s => s.sizeField!=='none';
 const SCHEMA = [
  {sec:'Form', open:true, items:[
-  {k:'form', type:'select', label:'Form', opts:{sphere:'Sphere',egg:'Egg',cube:'Cube',tetra:'Tetrahedron',octa:'Octahedron',dodeca:'Dodecahedron',icosa:'Icosahedron',cylinder:'Cylinder',cone:'Cone',torus:'Torus (doughnut)',drop:'Water drop',cloud:'Cloud'}},
-  {k:'formH', label:'Height', min:0.3, max:2.5, step:0.01, rr:[0.75,1.3], tip:'Stretches the form along its pole'},
+  {k:'form', type:'select', label:'Form', opts:{sphere:'Sphere',egg:'Egg',cube:'Cube',tetra:'Tetrahedron',octa:'Octahedron',dodeca:'Dodecahedron',icosa:'Icosahedron',cylinder:'Cylinder',cone:'Cone',torus:'Torus (doughnut)',drop:'Water drop',cloud:'Cloud',disc:'Disc (flat)'}},
+  {k:'formH', label:'Height', min:0.3, max:2.5, step:0.01, rr:[0.75,1.3], show:s=>s.form!=='disc', tip:'Stretches the form along its pole'},
   {k:'sharp', label:'Edge sharpness', min:2, max:60, step:0.5, rr:[6,30], show:s=>EDGED.has(s.form), tip:'Low values round the edges and corners off'},
   {k:'tube', label:'Tube thickness', min:0.1, max:0.95, step:0.01, rr:[0.25,0.6], show:s=>s.form==='torus'},
   {k:'point', label:'Tip pointiness', min:0.2, max:4, step:0.05, rr:[0.6,2], show:s=>s.form==='drop'},
@@ -214,7 +215,7 @@ const SCHEMA = [
  ]},
  {sec:'Structure', items:[
   {k:'dist', type:'select', label:'Distribution', opts:{rings:'Latitude rings',fib:'Fibonacci spiral',latlong:'Lat–long grid (globe)',cube:'Cube-sphere grid',random:'Random scatter'}},
-  {k:'count', label:'Dot count (whole sphere)', min:100, max:40000, step:50, rr:[1500,16000]},
+  {k:'count', label:'Dot count (whole form)', min:20, max:40000, step:10, rr:[1500,16000], tip:'On a disc this counts the whole disc; with spacing following size it counts dots at full size'},
   {k:'stagger', label:'Ring stagger', min:0, max:1, step:0.01, show:s=>s.dist==='rings'||s.dist==='latlong', tip:'Offsets alternate rings by half a step'},
   {k:'golden', label:'Spiral angle °', min:100, max:180, step:0.001, show:s=>s.dist==='fib', rr:[137,138.2], tip:'137.508° is the golden angle'},
   {k:'jitter', label:'Jitter', min:0, max:1, step:0.01, rr:[0,0.3]},
@@ -275,7 +276,7 @@ const SCHEMA = [
   {k:'c2', type:'color', label:'Stop 2', show:s=>s.colorMode==='palette'&&s.palette==='custom'},
   {k:'c3', type:'color', label:'Stop 3', show:s=>s.colorMode==='palette'&&s.palette==='custom'&&s.custStops>2},
   {k:'c4', type:'color', label:'Stop 4', show:s=>s.colorMode==='palette'&&s.palette==='custom'&&s.custStops>3},
-  {k:'colorBy', type:'select', label:'Colour follows', show:s=>s.colorMode==='palette', opts:{longitude:'Longitude (around the pole)',latitude:'Latitude (pole to pole)',arms:'Spiral arms (dot index mod N)',index:'Dot order',brightness:'Brightness',angle:'Screen angle',x:'Screen X',y:'Screen Y',radial:'Distance from centre',depth:'Depth',random:'Random per dot'}},
+  {k:'colorBy', type:'select', label:'Colour follows', show:s=>s.colorMode==='palette', opts:{longitude:'Longitude (around the pole)',latitude:'Latitude (pole to pole)',arms:'Spiral arms (dot index mod N)',index:'Dot order',brightness:'Brightness',angle:'Screen angle',x:'Screen X',y:'Screen Y',radial:'Distance from centre',depth:'Depth',field:'Size field',random:'Random per dot'}},
   {k:'arms', label:'Arms (try 8, 13, 21, 34, 55)', min:2, max:144, step:1, show:s=>s.colorMode==='palette'&&s.colorBy==='arms', tip:'Fibonacci numbers give clean spirals on the Fibonacci distribution'},
   {k:'repeats', label:'Repeats', min:0.1, max:12, step:0.05, rr:[0.5,4], show:s=>s.colorMode==='palette', tip:'How many times the palette cycles'},
   {k:'offset', label:'Offset', min:0, max:1, step:0.005, show:s=>s.colorMode==='palette'},
@@ -298,6 +299,22 @@ const SCHEMA = [
   {k:'patMix', label:'Strength', min:0, max:1, step:0.01, rr:[0.7,1], show:hasPat, tip:'At 1 dots outside the pattern vanish; lower keeps them, smaller'},
   {k:'patInv', type:'check', label:'Invert pattern', show:hasPat},
  ]},
+ {sec:'Size field', items:[
+  {k:'sizeField', type:'select', label:'Dot size follows', opts:{none:'Nothing (even sizes)',arms:'Arms round the pole',rings:'Rings out from the pole',radial:'Distance from the pole',both:'Arms and rings'}, tip:'A pattern fixed to the surface that grows and shrinks the dots, on top of the lighting'},
+  {k:'fieldArms', label:'Arms', min:1, max:12, step:1, rr:[2,6], show:s=>s.sizeField==='arms'||s.sizeField==='both'},
+  {k:'fieldTwist', label:'Twist', min:-8, max:8, step:0.05, rr:[-3,3], show:s=>s.sizeField==='arms'||s.sizeField==='both', tip:'Bends the arms into a spiral'},
+  {k:'fieldWaves', label:'Rings', min:0.5, max:12, step:0.05, rr:[1,5], show:s=>s.sizeField==='rings'||s.sizeField==='both'},
+  {k:'fieldShape', type:'select', label:'Wave shape', opts:{saw:'Sawtooth (commas)',ramp:'Reverse sawtooth',tri:'Triangle',sine:'Smooth'}, show:hasField},
+  {k:'fieldPhase', label:'Phase', min:0, max:1, step:0.005, show:hasField},
+  {k:'fieldCurve', label:'Size curve', min:0.3, max:3, step:0.01, rr:[0.5,1.6], show:hasField, tip:'Below 1 keeps more dots fat; above 1 keeps more of them small'},
+  {k:'fieldMin', label:'Smallest dot', min:0.05, max:1, step:0.01, rr:[0.12,0.5], show:hasField, tip:'As a share of the largest'},
+  {k:'fieldPole', label:'Grow towards the pole', min:0, max:1, step:0.01, rr:[0,0.6], show:hasField, tip:'Fattens the dots towards the pole (the middle of a disc), leaving the small ones out at the edge'},
+  {k:'fieldInv', type:'check', label:'Invert', show:hasField},
+  {k:'pack', type:'check', label:'Spacing follows size', show:hasField, tip:'Small dots crowd together and big ones spread out, so every dot keeps the same gap to its neighbours'},
+  {k:'packFrom', type:'select', label:'Packing starts', opts:{scatter:'Anywhere (scattered)',rim:'At the rim, in rows',pole:'At the pole, in rows'}, show:s=>hasField(s)&&s.pack, tip:'Packing from an edge lays the dots down in rows that follow it'},
+  {k:'packGap', label:'Extra gap', min:0, max:1, step:0.01, rr:[0,0.3], show:s=>hasField(s)&&s.pack, tip:'Spreads the dots apart, as a share of their spacing; the dot size stays the same'},
+  {k:'settle', label:'Settling', min:0, max:1, step:0.01, rr:[0.3,1], show:s=>hasField(s)&&s.pack, tip:'How long the packed dots jostle into rows'},
+ ]},
  {sec:'Download', items:[
   {k:'exportPx', type:'select', label:'PNG long edge', opts:{'1024':'1024 px','2048':'2048 px','4096':'4096 px'}, norand:true},
  ]},
@@ -305,6 +322,11 @@ const SCHEMA = [
 
 const PRESETS = {
   'Default': {},
+  'Triskelion': {form:'disc', count:48, sizeField:'arms', fieldArms:3, fieldTwist:0.5, fieldPhase:0.82, fieldMin:0.14, fieldCurve:1.3, fieldPole:0.2, pack:true, packFrom:'rim', packGap:0.1, settle:0.3,
+    tiltX:90, tiltZ:0, yaw:0, spin:3, breathe:0, ambient:1, size:0.88, radius:0.44, bg:'#e2c45a', lit:'#151b78', colorMode:'solid'},
+  'Pinwheel': {sizeField:'arms', fieldArms:5, fieldTwist:2, fieldMin:0.25, pack:true, packFrom:'pole', count:3000, settle:0.4, tiltX:60, tiltZ:20, spin:6},
+  'Ripple disc': {form:'disc', count:400, sizeField:'rings', fieldWaves:4, fieldShape:'sine', fieldMin:0.15, pack:true, packFrom:'scatter', settle:0.8, tiltX:70, tiltZ:-15, spin:8, ambient:0.35, lightEl:60,
+    colorMode:'palette', palette:'ocean', colorBy:'field', bg:'#06110d'},
   'Rings': {dist:'rings'},
   'Rainbow': {colorMode:'palette', palette:'rainbow', colorBy:'longitude', shadeMix:0.55, shade:'#000000', radius:0.4, tiltX:105, tiltZ:20, spin:8},
   'Spiral arms': {colorMode:'palette', palette:'prism', colorBy:'arms', arms:21, mirror:true, count:12000, size:0.9, ambient:0.15, shadeMix:0.6, radius:0.42, tiltX:80, tiltZ:10},
@@ -363,14 +385,108 @@ try { const saved = JSON.parse(localStorage.getItem('halftone-sphere-2') || 'nul
 /* ---------- point generation ---------- */
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const PCACHE = new Map();
+const FIELD_KEYS = ['sizeField','fieldArms','fieldTwist','fieldWaves','fieldShape','fieldPhase','fieldCurve','fieldMin','fieldPole','fieldInv','pack','packFrom','packGap','settle'];
+// The size field: 0..1 at chart radius rho (0 at the pole, 1 at the far pole or the rim of a disc) and longitude th
+function fieldFn(S){
+  if (S.sizeField==='none') return null;
+  const TAU=2*Math.PI, f=S.sizeField, A=Math.max(1,Math.round(S.fieldArms)), sh=S.fieldShape, fr=x=>x-Math.floor(x);
+  const wave = u => sh==='ramp' ? 1-u : sh==='tri' ? 1-Math.abs(2*u-1) : sh==='sine' ? 0.5-0.5*Math.cos(TAU*u) : u;
+  return (rho, th) => {
+    let v;
+    if (f==='radial') v = wave(Math.min(0.9999, fr(rho+S.fieldPhase)));
+    else { const a = wave(fr(A*th/TAU + S.fieldTwist*rho + S.fieldPhase)), r = wave(fr(S.fieldWaves*rho + S.fieldPhase));
+      v = f==='arms' ? a : f==='rings' ? r : a*r; }
+    if (S.fieldInv) v = 1-v;
+    if (S.fieldPole>0) v = 1-(1-v)*Math.pow(Math.min(1,rho), 8*S.fieldPole);
+    return Math.pow(Math.max(0,v), S.fieldCurve);
+  };
+}
+// Pack dots so neighbours sit at the mean of their spacings, spacing = d·size: random sequential adsorption at about
+// hexagonal density (or, laid down in order from an edge, in rows), then a few rounds of pairwise pushing apart.
+// Works on the unit sphere, or on the unit disc (y = 0). A hashed grid of linked lists keeps it near linear.
+function packPoints(N, d, disc, fmin, sizeAt, rng, settle, from, gap){
+  const ordered = from!=='scatter', Nc = Math.min(ordered?300000:200000, Math.ceil((ordered?10:4)*N/(fmin*fmin)));
+  const g1 = 1+gap, h = d*g1, K = ordered ? 0.96 : 0.78, sz = (x,y,z) => g1*sizeAt(x,y,z);
+  const C=new Float64Array(Nc*3);
+  for (let c=0;c<Nc;c++){
+    if (disc){ const r=Math.sqrt(rng()), t=2*Math.PI*rng(); C[c*3]=r*Math.cos(t); C[c*3+1]=0; C[c*3+2]=r*Math.sin(t); }
+    else { const y=2*rng()-1, r=Math.sqrt(1-y*y), t=2*Math.PI*rng(); C[c*3]=Math.cos(t)*r; C[c*3+1]=y; C[c*3+2]=Math.sin(t)*r; }
+  }
+  // ordered packing lays dots down from the rim (or the far pole) inwards, or out from the pole, so they form rows:
+  // candidates go into fine buckets by where their dot's edge reaches
+  let order;
+  if (ordered){
+    const B=16384, cnt=new Uint32Array(B+1), bk=new Uint16Array(Nc), out=from==='rim';
+    for (let c=0;c<Nc;c++){ const x=C[c*3],y=C[c*3+1],z=C[c*3+2], r = disc ? Math.hypot(x,z) : Math.acos(y<-1?-1:y>1?1:y)/Math.PI, e = disc ? 0.5*d*sizeAt(x,y,z) : 0;
+      let k = out ? 1-(r+e)/(1+d) : (r-e+d)/(1+d); k=Math.max(0,Math.min(B-1,Math.floor(k*B))); bk[c]=k; cnt[k+1]++; }
+    for (let k=0;k<B;k++) cnt[k+1]+=cnt[k];
+    order=new Uint32Array(Nc); for (let c=0;c<Nc;c++) order[cnt[bk[c]]++]=c;
+  } else { order=new Uint32Array(Nc); for (let c=0;c<Nc;c++) order[c]=c; }
+  let cap=Math.max(64, N*4), px=new Float64Array(cap), py=new Float64Array(cap), pz=new Float64Array(cap), pd=new Float64Array(cap), nxt=new Int32Array(cap), n=0;
+  const TS=1<<Math.min(22, Math.max(10, Math.ceil(Math.log2(cap*2)))), head=new Int32Array(TS).fill(-1), M=TS-1;
+  const hsh=(i,j,k)=>(Math.imul(i,73856093)^Math.imul(j,19349663)^Math.imul(k,83492791))&M;
+  const J = disc ? 0 : 1;
+  const grow=()=>{ cap*=2; const g=a=>{ const b=new a.constructor(cap); b.set(a); return b; }; px=g(px); py=g(py); pz=g(pz); pd=g(pd); nxt=g(nxt); };
+  for (let o=0;o<Nc;o++){
+    const c=order[o], x=C[c*3], y=C[c*3+1], z=C[c*3+2], di=d*sz(x,y,z);
+    if (disc && Math.hypot(x,z) > 1-di*0.5/g1) continue;
+    const ci=Math.floor(x/h), cj=Math.floor(y/h), ck=Math.floor(z/h); let hit=false;
+    for (let i=ci-1;i<=ci+1&&!hit;i++) for (let j=cj-J;j<=cj+J&&!hit;j++) for (let k=ck-1;k<=ck+1&&!hit;k++)
+      for (let q=head[hsh(i,j,k)]; q>=0; q=nxt[q]){ const dx=px[q]-x, dy=py[q]-y, dz=pz[q]-z, t=K*0.5*(pd[q]+di); if (dx*dx+dy*dy+dz*dz<t*t){ hit=true; break; } }
+    if (hit) continue;
+    if (n===cap){ grow(); }
+    px[n]=x; py[n]=y; pz[n]=z; pd[n]=di; const hb=hsh(ci,cj,ck); nxt[n]=head[hb]; head[hb]=n; n++;
+  }
+  const mx=new Float64Array(n), my=new Float64Array(n), mz=new Float64Array(n), iters=Math.min(Math.round(settle*40), Math.ceil(120000/Math.max(1,n)));  // big packs settle less, to keep them quick
+  for (let it=0; it<iters; it++){
+    head.fill(-1);
+    for (let q=0;q<n;q++){ const hb=hsh(Math.floor(px[q]/h),Math.floor(py[q]/h),Math.floor(pz[q]/h)); nxt[q]=head[hb]; head[hb]=q; }
+    mx.fill(0); my.fill(0); mz.fill(0);
+    for (let q=0;q<n;q++){
+      const x=px[q], y=py[q], z=pz[q], ci=Math.floor(x/h), cj=Math.floor(y/h), ck=Math.floor(z/h);
+      for (let i=ci-1;i<=ci+1;i++) for (let j=cj-J;j<=cj+J;j++) for (let k=ck-1;k<=ck+1;k++)
+        for (let p=head[hsh(i,j,k)]; p>=0; p=nxt[p]){ if (p<=q) continue;
+          const dx=x-px[p], dy=y-py[p], dz=z-pz[p], l2=dx*dx+dy*dy+dz*dz, t=0.5*(pd[q]+pd[p]);
+          if (l2>=t*t || l2<1e-18 || Math.floor(px[p]/h)!==i || Math.floor(py[p]/h)!==j || Math.floor(pz[p]/h)!==k) continue;
+          const l=Math.sqrt(l2), f=0.5*(t-l)/l; mx[q]+=dx*f; my[q]+=dy*f; mz[q]+=dz*f; mx[p]-=dx*f; my[p]-=dy*f; mz[p]-=dz*f; }
+    }
+    for (let q=0;q<n;q++){
+      let x=px[q]+mx[q], y=py[q]+my[q], z=pz[q]+mz[q];
+      if (disc){ y=0; const di=d*sizeAt(x,0,z), r=Math.sqrt(x*x+z*z), lim=Math.max(0,1-di*0.5); if (r>lim){ x*=lim/r; z*=lim/r; } }
+      else { const l=Math.sqrt(x*x+y*y+z*z); x/=l; y/=l; z/=l; }
+      px[q]=x; py[q]=y; pz[q]=z; pd[q]=d*sz(x,y,z);
+    }
+  }
+  return [px.subarray(0,n),py.subarray(0,n),pz.subarray(0,n)];
+}
 function genPoints(S){
-  const key = [S.dist,S.count,S.stagger,S.golden,S.jitter,S.seed].join('|');
+  const disc = S.form==='disc', FF = fieldFn(S), pack = !!(FF && S.pack);
+  const key = [S.dist,S.count,S.stagger,S.golden,S.jitter,S.seed,disc].concat(FF ? FIELD_KEYS.map(k=>S[k]) : []).join('|');
   if (PCACHE.has(key)){ const c=PCACHE.get(key); PCACHE.delete(key); PCACHE.set(key,c); return c; }
   const N = Math.max(10, S.count|0), rng = mulberry32(S.seed|0);
   const X=[],Y=[],Z=[],W=[];
-  let d = Math.sqrt(4*Math.PI/N);
+  let d = disc ? Math.sqrt(Math.PI/N) : Math.sqrt(4*Math.PI/N);
   const push=(x,y,z,w=1)=>{X.push(x);Y.push(y);Z.push(z);W.push(w)};
-  if (S.dist==='fib'){
+  // chart position for the size field: rho from the pole (disc radius, or polar angle / π on the sphere), and longitude
+  const fmin = FF ? Math.min(1,Math.max(0.02,S.fieldMin)) : 1;
+  const chart = (x,y,z) => [disc ? Math.hypot(x,z) : Math.acos(y<-1?-1:y>1?1:y)/Math.PI, Math.atan2(z,x)];
+  const sizeAt = (x,y,z) => { const [r,t]=chart(x,y,z); return fmin+(1-fmin)*FF(r,t); };
+  if (pack){
+    const [px,py,pz] = packPoints(N, d, disc, fmin, sizeAt, rng, S.settle, S.packFrom, S.packGap);
+    for (let i=0;i<px.length;i++) push(px[i],py[i],pz[i]);
+  } else if (disc){
+    // the same distributions laid out flat in the unit disc
+    const ga=S.golden*Math.PI/180, pd=(r,t,w=1)=>push(r*Math.cos(t),0,r*Math.sin(t),w);
+    if (S.dist==='fib') for (let i=0;i<N;i++) pd(Math.sqrt((i+.5)/N), i*ga);
+    else if (S.dist==='rings' || S.dist==='latlong'){
+      const M=Math.max(1,Math.round(1/d)); d=1/M;
+      const nl=Math.max(3,Math.round(2*Math.PI*M));
+      for (let k=0;k<M;k++){ const r=(k+.5)/M, n=S.dist==='rings'?Math.max(1,Math.round(2*Math.PI*r*M)):nl, off=(k%2)*0.5*S.stagger*(2*Math.PI/n);
+        const w=S.dist==='latlong'?Math.max(0.04,Math.min(1,2*Math.PI*r*M/n)):1; for (let j=0;j<n;j++) pd(r,j*2*Math.PI/n+off,w); }
+    } else if (S.dist==='cube'){ const n=Math.ceil(1/d); for (let i=-n;i<=n;i++) for (let j=-n;j<=n;j++){ const x=(i+.5*S.stagger*(j&1))*d, z=j*d; if (x*x+z*z<1) push(x,0,z); } }
+    else for (let i=0;i<N;i++) pd(Math.sqrt(rng()), 2*Math.PI*rng());
+    if (S.jitter>0) for (let i=0;i<X.length;i++){ let x=X[i]+(rng()-.5)*S.jitter*d, z=Z[i]+(rng()-.5)*S.jitter*d; const r=Math.hypot(x,z); if (r>0.999){ x*=0.999/r; z*=0.999/r; } X[i]=x; Z[i]=z; }
+  } else if (S.dist==='fib'){
     const ga = S.golden*Math.PI/180;
     for (let i=0;i<N;i++){const y=1-2*(i+.5)/N, r=Math.sqrt(1-y*y), t=i*ga; push(Math.cos(t)*r,y,Math.sin(t)*r);}
   } else if (S.dist==='rings' || S.dist==='latlong'){
@@ -393,11 +509,14 @@ function genPoints(S){
     for (let i=0;i<N;i++){const y=2*rng()-1, r=Math.sqrt(1-y*y), t=2*Math.PI*rng(); push(Math.cos(t)*r,y,Math.sin(t)*r);}
   }
   const n = X.length, P = {n, d, x:new Float32Array(n), y:new Float32Array(n), z:new Float32Array(n), w:new Float32Array(W),
-    tx:new Float32Array(n), ty:new Float32Array(n), tz:new Float32Array(n)};
+    tx:new Float32Array(n), ty:new Float32Array(n), tz:new Float32Array(n), fv: FF ? new Float32Array(n) : null};
   for (let i=0;i<n;i++){
     let x=X[i],y=Y[i],z=Z[i];
+    if (FF){ const [r,t]=chart(x,y,z), v=FF(r,t); P.fv[i]=v; P.w[i]*=fmin+(1-fmin)*v; }
+    // a disc point is carried back onto the sphere, so the disc form (radius = polar angle / π) lands it where it was laid out
+    if (disc){ const r=Math.min(0.9995,Math.hypot(x,z)), t=Math.atan2(z,x), ph=Math.PI*r, sp=Math.sin(ph); x=sp*Math.cos(t); y=Math.cos(ph); z=sp*Math.sin(t); }
     let tl=Math.hypot(z,x), tx, ty=0, tz; if (tl<1e-6){tx=1;tz=0;} else {tx=z/tl; tz=-x/tl;}
-    if (S.jitter>0){
+    if (S.jitter>0 && !disc){
       const bx=y*tz-z*ty, by=z*tx-x*tz, bz=x*ty-y*tx;
       const a=(rng()-.5)*S.jitter*d, b=(rng()-.5)*S.jitter*d;
       x+=tx*a+bx*b; y+=ty*a+by*b; z+=tz*a+bz*b; const l=Math.hypot(x,y,z); x/=l;y/=l;z/=l;
@@ -486,6 +605,8 @@ function makeForm(s){
   else if (f==='cone'){ const ht=0.95, hb=0.55, k=0.85/(ht+hb);
     at = radial((x,y,z)=>{ let a=0; if (y<0) a+=Math.pow(-y/hb,p); const c=(Math.hypot(x,z)+k*y)/(k*ht); if (c>0) a+=Math.pow(c,p); return Math.pow(a,-1/p); }); }
   else if (f==='cloud') at = cloudFn(s);
+  // a flat disc: radius = polar angle / π; its core sits below, so the normal faces up the pole
+  else if (f==='disc') at = (x,y,z,o) => { const r=Math.acos(y<-1?-1:y>1?1:y)/Math.PI, t=Math.atan2(z,x); o[0]=r*Math.cos(t); o[1]=0; o[2]=r*Math.sin(t); o[3]=0; o[4]=-1; o[5]=0; };
   else if (PROFILES[f]){ const T=revTable(PROFILES[f](s));
     at = (x,y,z,o) => { const v=T((1-y)/2), ph=Math.atan2(z,x), c=Math.cos(ph), sn=Math.sin(ph);
       o[0]=v[0]*c; o[1]=v[1]; o[2]=v[0]*sn; o[3]=o[0]-v[2]*c; o[4]=o[1]-v[3]; o[5]=o[2]-v[2]*sn; }; }
@@ -495,7 +616,7 @@ function makeForm(s){
     : s.ripple==='rings' ? (x,y,z,t)=>A*Math.sin(2*W*Math.acos(y<-1?-1:y>1?1:y) - rw*t)
     : s.ripple==='ribs' ? (x,y,z,t)=>A*Math.sin(Math.round(W)*Math.atan2(z,x) - rw*t)*Math.sqrt(Math.max(0,1-y*y))
     : (x,y,z,t)=>{ let d=0; RIPPLE_DIRS.forEach((v,i)=>{ d+=Math.sin(W*Math.PI*(v[0]*x+v[1]*y+v[2]*z) + rw*t*(1+0.31*i) + 1.7*i); }); return A*0.5*d; };
-  const jg=s.jiggle, jw=TAU*s.jiggleRate, h=s.formH, k=1/Math.max(1,h);
+  const jg=s.jiggle, jw=TAU*s.jiggleRate, h=f==='disc'?1:s.formH, k=1/Math.max(1,h);
   return (x,y,z,o,t) => {
     at(x,y,z,o,t);
     let d = rip ? rip(x,y,z,t) : 0;
@@ -531,7 +652,7 @@ function genGeom(s, P, t){
     if (nl>1e-14){ nx/=nl; ny/=nl; nz/=nl; } else { nx=x; ny=y; nz=z; }
     if (nx*(o0[0]-o0[3])+ny*(o0[1]-o0[4])+nz*(o0[2]-o0[5]) < 0){ nx=-nx; ny=-ny; nz=-nz; }
     G.px[i]=o0[0]; G.py[i]=o0[1]; G.pz[i]=o0[2]; G.nx[i]=nx; G.ny[i]=ny; G.nz[i]=nz;
-    G.tx[i]=ux/ul; G.ty[i]=uy/ul; G.tz[i]=uz/ul; G.j[i]=Math.min(3, Math.sqrt(nl)/E);
+    G.tx[i]=ux/ul; G.ty[i]=uy/ul; G.tz[i]=uz/ul; G.j[i]=s.form==='disc' ? 1 : Math.min(3, Math.sqrt(nl)/E);
   }
   return G;
 }
@@ -663,6 +784,7 @@ function render(ctx, W, H, svgMode, st, an){
         case 'y': t=(1-qy*sc)/2; break;
         case 'radial': t=Math.min(1,Math.hypot(qx,qy)); break;
         case 'depth': t=qz; break;
+        case 'field': t=P.fv?P.fv[i]:0; break;
         case 'random': { const h=Math.sin(i*12.9898+s.seed*78.233)*43758.5453; t=h-Math.floor(h); break; }
         default: t=Math.atan2(pz,px)/TAU+0.5;
       }
@@ -786,7 +908,7 @@ function outline(r, kind){
 
 /* ---------- explore: mutation ---------- */
 let explore=false, kids=[], history=[], gen=0, hover=-1, trans=null, fadeT0=0;
-const EX = {strength:0.35, secs:{Form:true, Structure:true, Orientation:true, Framing:false, Lighting:true, Dots:true, Colour:true, Animation:false}};
+const EX = {strength:0.35, secs:{Form:true, Structure:true, Orientation:true, Framing:false, Lighting:true, Dots:true, Colour:true, 'Size field':true, Animation:false}};
 const gauss=()=>{ let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
 function hex2hsl(h){ let [r,g,b]=hex2rgb(h).map(v=>v/255); const mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2; let hh=0, ss=0;
   if (mx!==mn){ const d=mx-mn; ss=l>.5?d/(2-mx-mn):d/(mx+mn); hh = mx===r?((g-b)/d+(g<b?6:0)) : mx===g?((b-r)/d+2) : ((r-g)/d+4); hh/=6; } return [hh,ss,l]; }
