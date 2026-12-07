@@ -7,8 +7,8 @@
 	"scope": "/toys/patternising/",
 	"display": "standalone",
 	"orientation": "any",
-	"theme_color": "#f1e6d6",
-	"background_color": "#f1e6d6",
+	"theme_color": "#e9eedb",
+	"background_color": "#e9eedb",
 	"icons": [
 		{
 			"src": "icon-192.png",

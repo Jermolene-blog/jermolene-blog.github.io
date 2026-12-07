@@ -15,7 +15,7 @@
 <meta property="og:image:alt" content="Patternising: Stack op art patterns and bend them into new ones">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f1e6d6">
+<meta name="theme-color" content="#e9eedb">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="../pwa.js" defer></script>
 <title>Patternising</title>
@@ -223,22 +223,24 @@ body.xpOn #lay{display:none}
 body.tileOn #boardBtn{background:#111;color:#fff}
 
 /* =====================================================================
-   Theme: warm and soft. Cream paper, cocoa ink, rounded corners, gentle
-   shadows. Green means go, red means remove or cancel, yellow is a notice.
+   Theme: tulips on a windowsill. Every colour is measured from the owner's photo
+   and lightened to a tint: butter-yellow panels, sage ground, leaf-shadow ink,
+   orchid for the selection. Leaf green means go, the orange-red tulip means
+   remove or cancel, the shaded yellow is a notice.
    ===================================================================== */
-:root{--k:#5a463c;--w:#fffaf3;--g1:#f7eee2;--g2:#ecdfcf;--g3:#bfad9c;--g4:#8b776a;
-  --line:#e6d6c3;--sel:#ffdcc6;--selLine:#f2a983;--go:#cfead2;--goLine:#8fc79c;--goInk:#2f5d3a;
-  --stop:#fbd3cf;--stopLine:#e89a92;--stopInk:#8a2f28;--warn:#ffe9a6;--warnLine:#e8c765;--warnInk:#6a5210;
-  --shadow:0 1px 2px rgba(110,74,46,.10),0 3px 10px rgba(110,74,46,.10);--r:14px}
-html,body{background:#f1e6d6}
+:root{--k:#2b2d1c;--w:#fffcee;--g1:#f6f3d6;--g2:#e3e6c4;--g3:#a9ae84;--g4:#6b7048;
+  --line:#d9ddb9;--sel:#f3d6ea;--selLine:#c77bb0;--go:#dbe8b4;--goLine:#8f9f3f;--goInk:#373e12;
+  --stop:#f6d2c8;--stopLine:#c8674f;--stopInk:#7a2414;--warn:#f5e389;--warnLine:#bc9612;--warnInk:#4a3a05;
+  --shadow:0 1px 2px rgba(55,62,18,.10),0 3px 10px rgba(55,62,18,.10);--r:14px}
+html,body{background:#e9eedb}
 button:focus-visible,input:focus-visible{outline:2px solid var(--selLine);outline-offset:2px}
-#top{border-bottom:0;box-shadow:0 2px 10px rgba(110,74,46,.13);background:var(--w)}
-.brand svg circle{fill:#e8926a}
-.tb{border:1.5px solid var(--line);border-radius:var(--r);background:#fffdf9;box-shadow:var(--shadow);transition:background .12s,transform .06s}
+#top{border-bottom:0;box-shadow:0 2px 10px rgba(55,62,18,.13);background:var(--w)}
+.brand svg circle{fill:#af4b93}
+.tb{border:1.5px solid var(--line);border-radius:var(--r);background:#fffef6;box-shadow:var(--shadow);transition:background .12s,transform .06s}
 .tb:hover{background:var(--g1)}
 .tb.on,.tb:active{background:var(--sel);color:var(--k);border-color:var(--selLine)}
 .tb:active{transform:translateY(1px)}
-.tb:disabled{background:#fffdf9;color:var(--k);box-shadow:none}
+.tb:disabled{background:#fffef6;color:var(--k);box-shadow:none}
 .grp .tb{margin-left:-1.5px}
 .grp .tb:first-child{border-radius:var(--r) 0 0 var(--r)}
 .grp .tb:last-child{border-radius:0 var(--r) var(--r) 0}
@@ -246,43 +248,43 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--selLine);outlin
 #clearBtn,#layDel{background:var(--stop);border-color:var(--stopLine);color:var(--stopInk)}
 #rail,#panel,#lay{border-color:var(--line);border-width:1px;background:var(--w)}
 #rail h2{color:var(--g4)}
-.tile{border:1.5px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);background:#fffdf9}
+.tile{border:1.5px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);background:#fffef6}
 .tile span{border-top:1px solid var(--line)}
 .tile.on{background:var(--sel);color:var(--k);border-color:var(--selLine)}
 .tile.on canvas{filter:none}
 .tile.on span{border-top-color:var(--selLine)}
-#wrap{background:radial-gradient(circle at 1px 1px,#dccbb7 1px,transparent 1.5px) 0 0/14px 14px,#eee2d1}
+#wrap{background:radial-gradient(circle at 1px 1px,#c9d3ab 1px,transparent 1.5px) 0 0/14px 14px,#e4ead3}
 #zoomChip{border:1.5px solid var(--line);box-shadow:var(--shadow)}
 #hint,#toast{background:var(--warn);color:var(--warnInk);border:1.5px solid var(--warnLine);box-shadow:var(--shadow)}
 #editBar{background:var(--warn);color:var(--warnInk);border:1.5px solid var(--warnLine);border-radius:var(--r);box-shadow:var(--shadow);align-items:flex-start;padding:10px 10px 10px 13px}
 #editBar .ebBtns{display:flex;flex-direction:column;gap:6px;flex:none}
-#editBar button{border:1.5px solid var(--line);background:#fffdf9;color:var(--k);border-radius:11px;padding:5px 13px;box-shadow:var(--shadow);font-size:13.5px}
+#editBar button{border:1.5px solid var(--line);background:#fffef6;color:var(--k);border-radius:11px;padding:5px 13px;box-shadow:var(--shadow);font-size:13.5px}
 #editBar #editDone{background:var(--go);border-color:var(--goLine);color:var(--goInk);font-weight:600}
 #editBar #editReshape.on{background:var(--sel);border-color:var(--selLine)}
 #editReshape[hidden]{display:none}
 .prm .lab label,.prm .lab>span,.chk{cursor:pointer}
-.prm input[type=range],.chk input{accent-color:#e8926a}
-.seg button{border:1.5px solid var(--line);border-radius:10px;background:#fffdf9}
+.prm input[type=range],.chk input{accent-color:#af4b93}
+.seg button{border:1.5px solid var(--line);border-radius:10px;background:#fffef6}
 .seg button.on{background:var(--sel);color:var(--k);border-color:var(--selLine)}
 .pal label,.pal button,.pres button,.swatch{border:1.5px solid var(--line);border-radius:9px}
 #grid9 button{border:1.5px solid var(--line);border-radius:11px;box-shadow:var(--shadow)}
 #grid9 button.mid{border:3px solid var(--selLine)}
 .xbtns .tb:last-child{background:var(--stop);border-color:var(--stopLine);color:var(--stopInk)}
 details.pgrp{border-top:1px solid var(--line)}
-.chips button{border:1.5px solid var(--line);border-radius:12px;background:#fffdf9;box-shadow:var(--shadow)}
+.chips button{border:1.5px solid var(--line);border-radius:12px;background:#fffef6;box-shadow:var(--shadow)}
 .chips button:active{background:var(--sel);color:var(--k)}
-canvas.crv{background:#fbf3e8;border-radius:10px}
-.menu{border:1.5px solid var(--line);border-radius:16px;box-shadow:0 6px 24px rgba(110,74,46,.22);padding:8px}
+canvas.crv{background:#f6f3d6;border-radius:10px}
+.menu{border:1.5px solid var(--line);border-radius:16px;box-shadow:0 6px 24px rgba(55,62,18,.22);padding:8px}
 .menu button{border-radius:10px}
 .menu button:hover{background:var(--sel);color:var(--k)}
 .menu button:hover small{color:var(--g4)}
 #mirMenu{max-height:76vh;overflow-y:auto}
 #bCustom{display:flex;align-items:center;gap:6px;padding:6px 10px;font-size:14px}
 #bCustom label{display:flex;align-items:center;gap:5px}
-#bCustom input{width:66px;font:inherit;padding:5px 6px;border:1.5px solid var(--line);border-radius:9px;background:#fffdf9;color:var(--k)}
+#bCustom input{width:66px;font:inherit;padding:5px 6px;border:1.5px solid var(--line);border-radius:9px;background:#fffef6;color:var(--k)}
 #bCustom button{display:inline-block;width:auto;background:var(--go);border:1.5px solid var(--goLine);color:var(--goInk);padding:5px 12px}
 #bCustom.on label::after{content:"✓";font-weight:700;margin-left:4px}
-#hud{background:rgba(90,70,60,.85);border-radius:10px}
+#hud{background:rgba(43,45,28,.88);border-radius:10px}
 #tileView{background-color:var(--w)}
 body.tileOn #boardBtn{background:var(--sel);color:var(--k);border-color:var(--selLine)}
 /* layers */
@@ -291,21 +293,21 @@ body.tileOn #boardBtn{background:var(--sel);color:var(--k);border-color:var(--se
 #layTools .tb,#layHead .tb{height:30px;padding:0 10px;font-size:12.5px;border-radius:11px}
 #layTools .tb{flex:1;justify-content:center}
 .ly{border-bottom:1px solid var(--line)}
-.ly.in{background:#fbf2e6}
-.ly.sel{background:#fff0e4}
+.ly.in{background:#f7f6e0}
+.ly.sel{background:#fae9f4}
 .ly.on{background:var(--sel);color:var(--k);box-shadow:inset 3px 0 0 var(--selLine)}
 .ly.bent{box-shadow:inset 3px 0 0 var(--g3)}
 .lyTh{border:1.5px solid var(--line);border-radius:9px;color:var(--k)}
 .ly input{border:1.5px solid var(--selLine);border-radius:8px}
 .lyBar{background:var(--selLine);border-radius:2px}
 #layNote{color:var(--g4)}
-@media (max-width:1179px){#lay{box-shadow:-6px 0 18px rgba(110,74,46,.18)}}
+@media (max-width:1179px){#lay{box-shadow:-6px 0 18px rgba(55,62,18,.18)}}
 
 .prm input[type=range]{-webkit-appearance:none;appearance:none;background:none;height:26px}
 .prm input[type=range]::-webkit-slider-runnable-track{height:7px;border-radius:4px;background:var(--g2)}
 .prm input[type=range]::-moz-range-track{height:7px;border-radius:4px;background:var(--g2)}
-.prm input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-6.5px;border-radius:50%;background:#f0a47c;border:2px solid #fffaf3;box-shadow:0 1px 4px rgba(110,74,46,.4)}
-.prm input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:#f0a47c;border:2px solid #fffaf3;box-shadow:0 1px 4px rgba(110,74,46,.4)}
+.prm input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-6.5px;border-radius:50%;background:#c466a8;border:2px solid #fffcee;box-shadow:0 1px 4px rgba(55,62,18,.4)}
+.prm input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:#c466a8;border:2px solid #fffcee;box-shadow:0 1px 4px rgba(55,62,18,.4)}
 
 </style>
 </head>
@@ -3121,7 +3123,7 @@ function viewChanged(){
 function boardClip(c){c.setTransform(DPR,0,0,DPR,0,0);c.beginPath();c.rect(AB.x,AB.y,AB.w,AB.h);c.clip();c.setTransform(DPR*AB.s,0,0,DPR*AB.s,DPR*AB.x,DPR*AB.y);}
 function drawBoard(c,list){ // untinted composite of the board onto c
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,art.width,art.height);
-  c.setTransform(DPR,0,0,DPR,0,0);c.save();c.shadowColor='rgba(110,74,46,.3)';c.shadowBlur=20;c.shadowOffsetY=5;c.fillStyle='#fff';c.fillRect(AB.x,AB.y,AB.w,AB.h);c.restore();
+  c.setTransform(DPR,0,0,DPR,0,0);c.save();c.shadowColor='rgba(55,62,18,.28)';c.shadowBlur=20;c.shadowOffsetY=5;c.fillStyle='#fff';c.fillRect(AB.x,AB.y,AB.w,AB.h);c.restore();
   c.save();boardClip(c);for(const it of list)drawItem(c,it);c.restore();
 }
 function renderBase(){if(window.onRender)onRender();clearTimeout(settleT);drawBoard(bctx,items);baseAB={...AB};req();}
