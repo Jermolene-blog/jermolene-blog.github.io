@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Jermolene">
+<meta property="og:title" content="QR Codulator">
+<meta property="og:description" content="Make QR codes for links, text, Wi-Fi, contacts, email, phone calls, texts, WhatsApp, places, calendar events and bank transfers; style them, add a logo, check they still scan and save them as PNG, JPEG, WebP, SVG, PDF or EPS">
+<meta property="og:url" content="https://jermolene.com/tools/qr-codulator/">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://jermolene.com/social/tools/qr-codulator.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="QR Codulator: QR codes of every kind, styled, checked and saved in every useful format">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>QR Codulator</title>
+<meta name="description" content="Make QR codes for links, text, Wi-Fi, contacts, email, phone calls, texts, WhatsApp, places, calendar events and bank transfers; style them, add a logo, check they still scan and save them as PNG, JPEG, WebP, SVG, PDF or EPS">
+<meta name="toy-tagline" content="QR codes of every kind, styled, checked and saved in every useful format">
+<meta name="toy-category" content="tools">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#f2ede3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script src="../pwa.js" defer></script>
+<script src="qrcode.js"></script>
+<script src="jsQR.min.js"></script>
+<style>
+  :root{ --ink:#1c1a17; --paper:#f2ede3; --line:#d8cfbd; --accent:#7a3b2e; --muted:#8a7f70; --good:#2f6b3a; --bad:#a3322a; }
+  *{ box-sizing:border-box; }
+  html, body{ margin:0; height:100%; overflow:hidden; overscroll-behavior:none; position:fixed; inset:0; width:100%; }
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+    display:flex; flex-direction:column;
+  }
+  header{
+    flex:0 0 auto; display:flex; align-items:baseline; gap:12px;
+    padding:calc(9px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 9px calc(14px + env(safe-area-inset-left, 0px));
+    background:#fff; border-bottom:1px solid var(--line);
+  }
+  header h1{ font-size:16px; margin:0; font-weight:600; }
+  header h1 a{ color:inherit; text-decoration:none; }
+  header h1 a:hover{ color:var(--accent); }
+  header .tagline{ font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  main{ flex:1 1 auto; display:flex; min-height:0; }
+  aside{
+    flex:0 0 390px; overflow-y:auto; -webkit-overflow-scrolling:touch; background:#fbf8f2; border-right:1px solid var(--line);
+    padding:0 calc(14px) calc(24px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+  }
+  section{ padding:14px 0 16px; border-bottom:1px solid var(--line); }
+  section:last-child{ border-bottom:0; }
+  h2{ font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); margin:0 0 10px; font-weight:700; }
+  .chips{ display:flex; flex-wrap:wrap; gap:5px; margin-bottom:12px; }
+  .chips button{ padding:5px 10px; border-radius:999px; font-size:13px; }
+  .chips button.on{ background:var(--ink); color:#fff; }
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:9px 10px; }
+  .grid > .full{ grid-column:1 / -1; }
+  .field{ display:flex; flex-direction:column; gap:3px; min-width:0; }
+  .field > label, .field > .label{ font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .field.check{ flex-direction:row; align-items:center; gap:7px; }
+  .field.check > label{ font-size:13px; text-transform:none; letter-spacing:0; color:var(--ink); }
+  input[type=text], input[type=url], input[type=email], input[type=tel], input[type=number], input[type=password],
+  input[type=datetime-local], input[type=date], textarea, select{
+    width:100%; font:inherit; font-size:16px; padding:6px 8px; border:1px solid #cfc4b3; border-radius:5px; background:#fff; color:var(--ink);
+  }
+  input[type=datetime-local], input[type=date]{ min-height:35px; }
+  textarea{ resize:vertical; min-height:78px; }
+  input[type=color]:disabled{ opacity:.35; }
+  input[type=color]{ width:100%; height:32px; border:1px solid #cfc4b3; border-radius:5px; padding:2px; background:#fff; }
+  input[type=checkbox]{ width:18px; height:18px; margin:0; accent-color:var(--accent); }
+  input[type=range]{ width:100%; accent-color:var(--accent); }
+  .hint{ font-size:12px; color:var(--muted); line-height:1.45; margin:10px 0 0; }
+  .hint:empty{ display:none; }
+  details{ margin-top:10px; font-size:12px; }
+  summary{ cursor:pointer; color:var(--muted); }
+  pre{ white-space:pre-wrap; word-break:break-all; background:#fff; border:1px solid var(--line); border-radius:5px; padding:7px 8px; margin:6px 0 0; font-size:12px; max-height:180px; overflow:auto; -webkit-user-select:text; user-select:text; }
+  button{ padding:7px 11px; border:1px solid var(--ink); background:#fff; color:var(--ink); border-radius:5px; font:inherit; font-size:13px; cursor:pointer; touch-action:manipulation; }
+  button:hover:not(:disabled){ background:var(--ink); color:#fff; }
+  button.primary{ background:var(--ink); color:#fff; }
+  button.primary:hover:not(:disabled){ background:var(--accent); border-color:var(--accent); }
+  button:disabled{ opacity:.35; cursor:default; }
+  .buttons{ display:flex; flex-wrap:wrap; gap:6px; }
+  .buttons + .buttons{ margin-top:8px; }
+  .sub{ font-size:11px; color:var(--muted); margin:12px 0 6px; }
+  #stage{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:20px; position:relative; }
+  #stage.dropping{ box-shadow:inset 0 0 0 3px var(--accent); }
+  #codeWrap{ position:relative; box-shadow:0 1px 2px rgba(0,0,0,.08), 0 6px 24px rgba(60,40,20,.12); border-radius:3px; line-height:0; }
+  #codeWrap.transparent{ background:repeating-conic-gradient(#e6e0d4 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+  #preview{ display:block; }
+  #empty{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; text-align:center; line-height:1.4; color:var(--muted); font-size:14px; padding:20px; background:#fffdf8; }
+  #empty.show{ display:flex; }
+  #readout{ display:flex; flex-direction:column; align-items:center; gap:5px; text-align:center; max-width:560px; }
+  #info{ font-size:12px; color:var(--muted); }
+  #check{ font-size:13px; font-weight:600; }
+  #check.good{ color:var(--good); }
+  #check.bad{ color:var(--bad); }
+  #warn{ font-size:12px; color:#8a5a12; }
+  #toast{ position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom, 0px)); transform:translate(-50%, 20px); background:var(--ink); color:#fff; font-size:13px; padding:8px 14px; border-radius:6px; opacity:0; transition:opacity .2s, transform .2s; pointer-events:none; z-index:10; }
+  #toast.show{ opacity:1; transform:translate(-50%, 0); }
+  #logoRow{ display:flex; align-items:center; gap:8px; }
+  #logoThumb{ width:34px; height:34px; object-fit:contain; border:1px solid var(--line); border-radius:4px; background:#fff; display:none; }
+  #printArea{ display:none; }
+  @media (max-width: 760px){
+    main{ flex-direction:column; }
+    #stage{ order:-1; flex:0 0 auto; height:min(46vh, 100vw); padding:12px; gap:8px; border-bottom:1px solid var(--line); }
+    aside{ flex:1 1 auto; border-right:0; padding-right:calc(14px + env(safe-area-inset-right, 0px)); }
+    header .tagline{ display:none; }
+  }
+  @media print{
+    @page{ margin:15mm; }
+    html, body{ position:static; overflow:visible; height:auto; background:#fff; }
+    body > *{ display:none !important; }
+    #printArea{ display:block !important; }
+    #printArea svg{ display:block; }
+  }
+  body{ -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  input, textarea{ -webkit-user-select:text; user-select:text; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1><a href="/tools/">QR Codulator</a></h1>
+  <span class="tagline">QR codes of every kind, styled, checked and saved in every useful format</span>
+</header>
+
+<main>
+  <aside id="panel">
+    <section>
+      <h2>Content</h2>
+      <div class="chips" id="types"></div>
+      <div class="grid" id="fields"></div>
+      <p class="hint" id="hint"></p>
+      <details>
+        <summary>What the code contains</summary>
+        <pre id="payload"></pre>
+      </details>
+    </section>
+
+    <section>
+      <h2>Code</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="ecl">Error correction</label>
+          <select id="ecl">
+            <option value="L">Low (7%)</option>
+            <option value="M" selected>Medium (15%)</option>
+            <option value="Q">Quartile (25%)</option>
+            <option value="H">High (30%)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="minVer">Size</label>
+          <select id="minVer"></select>
+        </div>
+        <div class="field full">
+          <label for="quiet">Margin: <span id="quietVal">4</span> modules</label>
+          <input id="quiet" type="range" min="0" max="10" value="4">
+        </div>
+      </div>
+      <p class="hint">More error correction lets a damaged, dirty or decorated code still scan, but makes it denser. The standard margin is 4 modules; most phones manage with 2.</p>
+    </section>
+
+    <section>
+      <h2>Look</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="modStyle">Modules</label>
+          <select id="modStyle">
+            <option value="square">Square</option>
+            <option value="rounded">Rounded</option>
+            <option value="dots">Dots</option>
+            <option value="tiles">Tiles</option>
+            <option value="diamonds">Diamonds</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="eyeStyle">Eyes</label>
+          <select id="eyeStyle">
+            <option value="square">Square</option>
+            <option value="rounded">Rounded</option>
+            <option value="circle">Circle</option>
+            <option value="leaf">Leaf</option>
+          </select>
+        </div>
+        <div class="field"><label for="fg">Colour</label><input id="fg" type="color" value="#1c1a17"></div>
+        <div class="field"><label for="bg">Background</label><input id="bg" type="color" value="#ffffff"></div>
+        <div class="field check full"><input id="transparent" type="checkbox"><label for="transparent">See-through background</label></div>
+        <div class="field check"><input id="eyeOwn" type="checkbox"><label for="eyeOwn">Eyes in their own colour</label></div>
+        <div class="field" id="eyeColField"><label for="eyeCol">Eye colour</label><input id="eyeCol" type="color" value="#7a3b2e"></div>
+      </div>
+      <div class="buttons" style="margin-top:10px"><button id="resetLook">Plain black on white</button></div>
+    </section>
+
+    <section>
+      <h2>Logo</h2>
+      <div id="logoRow">
+        <img id="logoThumb" alt="">
+        <button id="logoPick">Choose a picture…</button>
+        <button id="logoRemove" disabled>Remove</button>
+        <input id="logoFile" type="file" accept="image/*" hidden>
+      </div>
+      <div class="grid" style="margin-top:10px">
+        <div class="field full">
+          <label for="logoSize">Logo size: <span id="logoSizeVal">22</span>% of the code</label>
+          <input id="logoSize" type="range" min="8" max="35" value="22">
+        </div>
+        <div class="field check full"><input id="logoClear" type="checkbox" checked><label for="logoClear">Clear the modules behind it</label></div>
+      </div>
+      <p class="hint">A logo hides part of the code, so it relies on error correction: adding one turns it up to High. You can also drop a picture onto the code.</p>
+    </section>
+
+    <section>
+      <h2>Save</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="px">Image size (pixels)</label>
+          <input id="px" type="number" min="64" max="8000" step="1" value="1024" inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="mm">Print size (mm)</label>
+          <input id="mm" type="number" min="5" max="2000" step="1" value="40" inputmode="numeric">
+        </div>
+        <div class="field check full"><input id="crisp" type="checkbox" checked><label for="crisp">Whole pixels per module (sharper edges)</label></div>
+      </div>
+      <p class="sub" id="sizeNote"></p>
+      <div class="buttons">
+        <button class="primary" data-save="png">PNG</button>
+        <button data-save="svg">SVG</button>
+        <button data-save="pdf">PDF</button>
+        <button data-save="eps">EPS</button>
+        <button data-save="jpg">JPEG</button>
+        <button data-save="webp">WebP</button>
+      </div>
+      <div class="buttons">
+        <button id="copyImg">Copy image</button>
+        <button id="copySvg">Copy SVG</button>
+        <button id="copyText">Copy as text</button>
+        <button id="share" hidden>Share…</button>
+        <button id="print">Print</button>
+      </div>
+      <p class="hint">PNG, JPEG and WebP use the image size, and PNG records the print size too. SVG, PDF and EPS are vector and scale to any size; PDF and EPS come out at the print size. Copy as text draws the code with block characters, for plain text and terminals.</p>
+    </section>
+  </aside>
+
+  <div id="stage">
+    <div id="codeWrap">
+      <canvas id="preview" width="400" height="400"></canvas>
+      <div id="empty">Fill in the details<br>to make a code</div>
+    </div>
+    <div id="readout">
+      <div id="check"></div>
+      <div id="warn"></div>
+      <div id="info"></div>
+    </div>
+  </div>
+</main>
+
+<div id="printArea"></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+/* ===================================================================
+   QR Codulator
+
+   Encoding is Kazuhiko Arase's qrcode-generator (qrcode.js, MIT), with
+   byte mode switched to UTF-8. Every rendering goes through one geometry:
+   the code is described as path commands in module units (a module is one
+   square of the code), and those are written out as an SVG path, drawn on
+   a canvas through Path2D, or written as PDF or PostScript path operators,
+   so every format shows the same shapes. All the shapes in a colour are
+   one path filled with the nonzero rule, drawn clockwise, with holes (the
+   inside of an eye frame) anticlockwise; adjacent shapes therefore merge
+   without hairline seams.
+
+   jsQR (Apache 2.0) reads back the rendered picture after every change,
+   which is the real test of whether styling, colours or a logo have
+   spoiled the code.
+   =================================================================== */
+
+qrcode.stringToBytes = s => Array.from(new TextEncoder().encode(s));
+
+const $ = id => document.getElementById(id);
+const STORE = "qr-codulator";
+
+/* ---------- Content types ---------- */
+
+const pad2 = n => String(n).padStart(2, "0");
+const localISO = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+const tomorrowAt = h => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(h, 0, 0, 0); return localISO(d); };
+
+// Escaping for the WIFI: and MECARD: formats
+const escMe = s => s.replace(/([\\;,:"])/g, "\\$1");
+// Escaping for vCard and iCalendar text values
+const escV = s => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+const lines = arr => arr.filter(Boolean).join("\r\n");
+const query = obj => { const q = Object.entries(obj).filter(([, v]) => v).map(([k, v]) => k + "=" + encodeURIComponent(v)).join("&"); return q ? "?" + q : ""; };
+const phoneClean = s => s.replace(/[^\d+*#]/g, "");
+
+const TYPES = {
+  url: {
+    label: "Link",
+    fields: [{k: "url", label: "Web address", type: "url", ph: "example.com/page", def: "https://jermolene.com/tools/"}],
+    hint: "Opens the page in the browser. An address without https:// gets it added.",
+    build: v => { const u = v.url.trim(); return u && !/^[a-z][a-z0-9+.-]*:/i.test(u) ? "https://" + u : u; },
+    name: v => { try { return new URL(TYPES.url.build(v)).hostname; } catch(e) { return ""; } }
+  },
+  text: {
+    label: "Text",
+    fields: [{k: "text", label: "Text", type: "textarea", ph: "Anything at all", def: "Hello!"}],
+    hint: "Shown as text, or acted on if it happens to be in a format the phone recognises.",
+    build: v => v.text,
+    name: v => v.text.slice(0, 24)
+  },
+  wifi: {
+    label: "Wi-Fi",
+    fields: [
+      {k: "ssid", label: "Network name", full: true, ph: "Network name (SSID)"},
+      {k: "sec", label: "Security", type: "select", def: "WPA", opts: [["WPA", "WPA, WPA2 or WPA3"], ["WEP", "WEP"], ["nopass", "None"]], rerender: true},
+      {k: "hidden", label: "Hidden network", type: "check"},
+      {k: "pass", label: "Password", full: true, show: v => v.sec !== "nopass"}
+    ],
+    hint: "Scanning it offers to join the network, with no typing of the password.",
+    build: v => v.ssid ? `WIFI:T:${v.sec};S:${escMe(v.ssid)};` + (v.sec !== "nopass" ? `P:${escMe(v.pass)};` : "") + (v.hidden ? "H:true;" : "") + ";" : "",
+    name: v => v.ssid
+  },
+  contact: {
+    label: "Contact",
+    fields: [
+      {k: "first", label: "First name"}, {k: "last", label: "Last name"},
+      {k: "org", label: "Organisation"}, {k: "title", label: "Job title"},
+      {k: "mobile", label: "Mobile", type: "tel"}, {k: "phone", label: "Work phone", type: "tel"},
+      {k: "email", label: "Email", type: "email", full: true}, {k: "url", label: "Website", type: "url", full: true},
+      {k: "street", label: "Street", full: true}, {k: "city", label: "Town or city"}, {k: "region", label: "County or state"},
+      {k: "zip", label: "Postcode"}, {k: "country", label: "Country"},
+      {k: "note", label: "Note", type: "textarea", full: true},
+      {k: "fmt", label: "Format", type: "select", def: "vcard", opts: [["vcard", "vCard 3.0"], ["mecard", "MeCard (more compact)"]], full: true}
+    ],
+    hint: "Scanning it offers to add the contact to the address book. MeCard makes a smaller code but carries less: no organisation, job title or second phone.",
+    build: v => {
+      const has = ["first", "last", "org", "mobile", "phone", "email"].some(k => v[k]);
+      if(!has) return "";
+      if(v.fmt === "mecard") {
+        const p = [];
+        if(v.first || v.last) p.push("N:" + escMe(v.last) + (v.first ? "," + escMe(v.first) : ""));
+        if(v.mobile) p.push("TEL:" + phoneClean(v.mobile));
+        if(v.phone) p.push("TEL:" + phoneClean(v.phone));
+        if(v.email) p.push("EMAIL:" + escMe(v.email));
+        if(v.url) p.push("URL:" + escMe(v.url));
+        const adr = [v.street, v.city, v.region, v.zip, v.country].filter(Boolean).join(", ");
+        if(adr) p.push("ADR:" + escMe(adr));
+        if(v.note) p.push("NOTE:" + escMe(v.note));
+        return "MECARD:" + p.join(";") + ";;";
+      }
+      const fn = [v.first, v.last].filter(Boolean).join(" ") || v.org;
+      const adr = [v.street, v.city, v.region, v.zip, v.country].some(Boolean) ? `ADR;TYPE=WORK:;;${escV(v.street)};${escV(v.city)};${escV(v.region)};${escV(v.zip)};${escV(v.country)}` : "";
+      return lines(["BEGIN:VCARD", "VERSION:3.0", `N:${escV(v.last)};${escV(v.first)};;;`, "FN:" + escV(fn),
+        v.org && "ORG:" + escV(v.org), v.title && "TITLE:" + escV(v.title),
+        v.mobile && "TEL;TYPE=CELL:" + phoneClean(v.mobile), v.phone && "TEL;TYPE=WORK,VOICE:" + phoneClean(v.phone),
+        v.email && "EMAIL:" + escV(v.email), v.url && "URL:" + escV(v.url), adr, v.note && "NOTE:" + escV(v.note), "END:VCARD"]);
+    },
+    name: v => [v.first, v.last].filter(Boolean).join(" ") || v.org
+  },
+  email: {
+    label: "Email",
+    fields: [
+      {k: "to", label: "To", type: "email", full: true, ph: "someone@example.com"},
+      {k: "subject", label: "Subject", full: true},
+      {k: "body", label: "Message", type: "textarea", full: true}
+    ],
+    hint: "Opens a new email, addressed and ready to send.",
+    build: v => v.to || v.subject || v.body ? "mailto:" + v.to.trim() + query({subject: v.subject, body: v.body}) : "",
+    name: v => v.to.split("@")[0]
+  },
+  phone: {
+    label: "Phone",
+    fields: [{k: "tel", label: "Phone number", type: "tel", full: true, ph: "+44 20 7946 0000"}],
+    hint: "Offers to call the number. Include the country code if it will be scanned abroad.",
+    build: v => phoneClean(v.tel) ? "tel:" + phoneClean(v.tel) : "",
+    name: v => phoneClean(v.tel)
+  },
+  sms: {
+    label: "Text message",
+    fields: [{k: "tel", label: "Phone number", type: "tel", full: true}, {k: "msg", label: "Message", type: "textarea", full: true}],
+    hint: "Opens a new text message to the number, with the message filled in.",
+    build: v => phoneClean(v.tel) || v.msg ? `SMSTO:${phoneClean(v.tel)}:${v.msg}` : "",
+    name: v => phoneClean(v.tel)
+  },
+  whatsapp: {
+    label: "WhatsApp",
+    fields: [{k: "tel", label: "Phone number, with country code", type: "tel", full: true, ph: "+44 7700 900000"}, {k: "msg", label: "Message", type: "textarea", full: true}],
+    hint: "Opens a WhatsApp chat with the number, with the message filled in. Leave the number empty to choose who to send the message to.",
+    build: v => { const n = v.tel.replace(/\D/g, ""); return n || v.msg ? `https://wa.me/${n}` + query({text: v.msg}) : ""; },
+    name: v => v.tel.replace(/\D/g, "")
+  },
+  geo: {
+    label: "Place",
+    fields: [
+      {k: "lat", label: "Latitude", type: "number", ph: "51.5007"}, {k: "lon", label: "Longitude", type: "number", ph: "-0.1246"},
+      {k: "here", label: "Use where I am", type: "action", action: useMyLocation},
+      {k: "q", label: "Or an address or place name", full: true, ph: "Instead of the coordinates"},
+      {k: "fmt", label: "Opens in", type: "select", full: true, def: "google", opts: [["google", "Google Maps (any phone)"], ["apple", "Apple Maps (any phone, best on Apple devices)"], ["geo", "The phone's own map app (geo: link, mainly Android)"]]}
+    ],
+    hint: "Shows the place on a map.",
+    build: v => {
+      const ll = v.lat !== "" && v.lon !== "" && isFinite(v.lat) && isFinite(v.lon) ? `${+v.lat},${+v.lon}` : "";
+      const q = v.q.trim();
+      if(!ll && !q) return "";
+      if(v.fmt === "apple") return "https://maps.apple.com/" + query(ll ? {ll, q: q || undefined} : {q});
+      if(v.fmt === "geo") return ll ? "geo:" + ll + (q ? "?q=" + encodeURIComponent(q) : "") : "geo:0,0?q=" + encodeURIComponent(q);
+      return "https://www.google.com/maps/search/" + query({api: "1", query: ll || q});
+    },
+    name: v => v.q || "place"
+  },
+  event: {
+    label: "Event",
+    fields: [
+      {k: "title", label: "Title", full: true, def: ""},
+      {k: "allday", label: "All day", type: "check", full: true, rerender: true},
+      {k: "start", label: "Starts", type: v => v.allday ? "date" : "datetime-local", def: tomorrowAt(19)},
+      {k: "end", label: "Ends", type: v => v.allday ? "date" : "datetime-local", def: tomorrowAt(21)},
+      {k: "where", label: "Location", full: true},
+      {k: "desc", label: "Description", type: "textarea", full: true}
+    ],
+    hint: "Offers to add the event to the calendar. Times are local to whoever scans it.",
+    build: v => {
+      if(!v.title) return "";
+      const date = s => (s || "").slice(0, 10).replace(/-/g, "");
+      const time = s => { const t = (s || "").slice(11, 16); return t ? "T" + t.replace(":", "") + "00" : "T000000"; };
+      let start, end;
+      if(v.allday) {
+        const s = date(v.start), e = date(v.end) >= s ? (v.end || v.start).slice(0, 10) : v.start.slice(0, 10);
+        const d = new Date(e + "T12:00"); d.setDate(d.getDate() + 1);
+        start = "DTSTART;VALUE=DATE:" + s;
+        end = "DTEND;VALUE=DATE:" + `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`;
+      } else {
+        start = v.start ? "DTSTART:" + date(v.start) + time(v.start) : "";
+        end = v.end ? "DTEND:" + date(v.end) + time(v.end) : "";
+      }
+      return lines(["BEGIN:VEVENT", "SUMMARY:" + escV(v.title), start, end, v.where && "LOCATION:" + escV(v.where), v.desc && "DESCRIPTION:" + escV(v.desc), "END:VEVENT"]);
+    },
+    name: v => v.title
+  },
+  epc: {
+    label: "Bank transfer",
+    fields: [
+      {k: "name", label: "Payee's name", full: true},
+      {k: "iban", label: "IBAN", full: true, ph: "DE89 3704 0044 0532 0130 00"},
+      {k: "bic", label: "BIC (optional)"}, {k: "amount", label: "Amount in euros", type: "number", ph: "Optional"},
+      {k: "ref", label: "Reference", full: true}
+    ],
+    hint: "A European Payments Council code for a SEPA credit transfer in euros, which many European banking apps scan to fill in a payment. The standard asks for Medium error correction and no logo.",
+    build: v => {
+      const iban = v.iban.replace(/\s/g, "").toUpperCase();
+      if(!v.name || !iban) return "";
+      const amt = v.amount !== "" && +v.amount > 0 ? "EUR" + (+v.amount).toFixed(2) : "";
+      return ["BCD", "002", "1", "SCT", v.bic.replace(/\s/g, "").toUpperCase(), v.name.slice(0, 70), iban, amt, "", "", v.ref.slice(0, 140)].join("\n").replace(/\n+$/, "");
+    },
+    name: v => v.name
+  }
+};
+
+/* ---------- State ---------- */
+
+const LOOK_KEYS = ["ecl", "minVer", "quiet", "modStyle", "eyeStyle", "fg", "bg", "eyeCol", "eyeOwn", "transparent", "logoSize", "logoClear", "px", "mm", "crisp"];
+const state = {type: "url", values: {}};
+let logo = null;          // {img, src, w, h}
+let current = null;       // the code as last built: {payload, q, n, matrix, geom, ...}
+
+function defaultsFor(type) {
+  const v = {};
+  for(const f of TYPES[type].fields) if(f.type !== "action") v[f.k] = f.def !== undefined ? f.def : (f.type === "check" ? false : "");
+  return v;
+}
+function vals() { return state.values[state.type] || (state.values[state.type] = defaultsFor(state.type)); }
+
+function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem(STORE) || "{}");
+    if(s.type && TYPES[s.type]) state.type = s.type;
+    for(const k of LOOK_KEYS) if(k in (s.look || {})) {
+      const el = $(k);
+      if(el.type === "checkbox") el.checked = !!s.look[k]; else el.value = s.look[k];
+    }
+  } catch(e) {}
+}
+function saveSettings() {
+  const look = {};
+  for(const k of LOOK_KEYS) { const el = $(k); look[k] = el.type === "checkbox" ? el.checked : el.value; }
+  try { localStorage.setItem(STORE, JSON.stringify({type: state.type, look})); } catch(e) {}
+}
+
+/* ---------- The content form ---------- */
+
+function renderTypes() {
+  const box = $("types");
+  box.innerHTML = "";
+  for(const [k, t] of Object.entries(TYPES)) {
+    const b = document.createElement("button");
+    b.textContent = t.label;
+    b.className = k === state.type ? "on" : "";
+    b.onclick = () => { state.type = k; renderTypes(); renderFields(); update(); };
+    box.append(b);
+  }
+}
+
+function renderFields() {
+  const t = TYPES[state.type], v = vals(), box = $("fields");
+  box.innerHTML = "";
+  for(const f of t.fields) {
+    if(f.show && !f.show(v)) continue;
+    const wrap = document.createElement("div");
+    const id = "f_" + f.k;
+    const type = typeof f.type === "function" ? f.type(v) : (f.type || "text");
+    wrap.className = "field" + (f.full || type === "textarea" ? " full" : "") + (type === "check" ? " check" : "");
+    let el;
+    if(type === "action") {
+      el = document.createElement("button");
+      el.textContent = f.label;
+      el.onclick = () => f.action(v, el);
+      wrap.style.justifyContent = "flex-end";
+      wrap.append(el);
+      box.append(wrap);
+      continue;
+    }
+    const lab = document.createElement("label");
+    lab.htmlFor = id; lab.textContent = f.label;
+    if(type === "select") {
+      el = document.createElement("select");
+      for(const [val, text] of f.opts) el.append(new Option(text, val));
+      el.value = v[f.k];
+    } else if(type === "textarea") {
+      el = document.createElement("textarea");
+      el.value = v[f.k];
+    } else {
+      el = document.createElement("input");
+      el.type = type === "check" ? "checkbox" : type;
+      if(type === "check") el.checked = !!v[f.k];
+      else {
+        // Moving between dates and times keeps the day
+        let val = v[f.k];
+        if(type === "date" && val.length > 10) val = val.slice(0, 10);
+        if(type === "datetime-local" && val && val.length === 10) val += "T19:00";
+        el.value = v[f.k] = val;
+      }
+      if(type === "number") el.step = "any";
+      if(type === "text" || type === "url" || type === "email") { el.autocapitalize = "off"; el.autocomplete = "off"; el.spellcheck = false; }
+    }
+    el.id = id;
+    if(f.ph) el.placeholder = f.ph;
+    el.addEventListener(type === "select" || type === "check" ? "change" : "input", () => {
+      v[f.k] = type === "check" ? el.checked : el.value;
+      if(f.rerender) renderFields();
+      update();
+    });
+    if(type === "check") wrap.append(el, lab); else wrap.append(lab, el);
+    box.append(wrap);
+  }
+  $("hint").textContent = t.hint || "";
+}
+
+function useMyLocation(v, btn) {
+  if(!navigator.geolocation) return toast("This browser can't tell where you are");
+  btn.disabled = true; btn.textContent = "Finding you…";
+  navigator.geolocation.getCurrentPosition(p => {
+    v.lat = p.coords.latitude.toFixed(6); v.lon = p.coords.longitude.toFixed(6);
+    renderFields(); update();
+  }, e => { btn.disabled = false; btn.textContent = "Use where I am"; toast("Couldn't find where you are: " + e.message); }, {enableHighAccuracy: true, timeout: 15000});
+}
+
+/* ---------- Encoding ---------- */
+
+function chooseMode(s) {
+  if(/^\d+$/.test(s)) return "Numeric";
+  if(/^[0-9A-Z $%*+\-./:]+$/.test(s)) return "Alphanumeric";
+  return "Byte";
+}
+
+function encode(text, ecl, minVer) {
+  const mode = chooseMode(text);
+  for(let v = minVer; v <= 40; v++) {
+    try {
+      const q = qrcode(v, ecl);
+      q.addData(text, mode);
+      q.make();
+      return {q, version: v, mode, n: q.getModuleCount()};
+    } catch(e) {
+      if(!String(e).includes("overflow")) throw e;
+    }
+  }
+  return null;
+}
+
+/* ---------- Geometry ---------- */
+
+// Paths are arrays of commands in module units: ["M",x,y], ["L",x,y], ["C",x1,y1,x2,y2,x,y], ["Z"]
+const K = 0.5522847498;
+
+// A rectangle with its own radius at each corner [tl, tr, br, bl], clockwise on screen (y down)
+function roundRect(out, x, y, w, h, r, reverse) {
+  const [tl, tr, br, bl] = r.map(v => Math.min(v, w / 2, h / 2));
+  const sub = [["M", x + tl, y], ["L", x + w - tr, y]];
+  if(tr) sub.push(["C", x + w - tr + K * tr, y, x + w, y + tr - K * tr, x + w, y + tr]);
+  sub.push(["L", x + w, y + h - br]);
+  if(br) sub.push(["C", x + w, y + h - br + K * br, x + w - br + K * br, y + h, x + w - br, y + h]);
+  sub.push(["L", x + bl, y + h]);
+  if(bl) sub.push(["C", x + bl - K * bl, y + h, x, y + h - bl + K * bl, x, y + h - bl]);
+  sub.push(["L", x, y + tl]);
+  if(tl) sub.push(["C", x, y + tl - K * tl, x + tl - K * tl, y, x + tl, y]);
+  out.push(...(reverse ? reversePath(sub) : sub), ["Z"]);
+}
+
+function reversePath(sub) {
+  // Each segment runs from the previous end point; walk them backwards
+  const pts = sub.map(c => c.slice(-2));
+  const out = [["M", ...pts[pts.length - 1]]];
+  for(let i = sub.length - 1; i > 0; i--) {
+    const c = sub[i], prev = pts[i - 1];
+    if(c[0] === "C") out.push(["C", c[3], c[4], c[1], c[2], prev[0], prev[1]]);
+    else out.push(["L", prev[0], prev[1]]);
+  }
+  return out;
+}
+
+function polygon(out, pts) {
+  out.push(["M", ...pts[0]], ...pts.slice(1).map(p => ["L", ...p]), ["Z"]);
+}
+
+function isFinder(r, c, n) { return (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7); }
+
+// Centres of the alignment patterns (the small 5×5 targets), as in the standard's table
+function alignmentCentres(version) {
+  if(version < 2) return [];
+  const n = version * 4 + 17, num = Math.floor(version / 7) + 2;
+  const step = version === 32 ? 26 : Math.ceil((version * 4 + 4) / (num * 2 - 2)) * 2;
+  const pos = [6];
+  for(let p = n - 7; pos.length < num; p -= step) pos.splice(1, 0, p);
+  const out = [];
+  for(const r of pos) for(const c of pos)
+    if(!((r === 6 && c === 6) || (r === 6 && c === n - 7) || (r === n - 7 && c === 6))) out.push([r, c]);
+  return out;
+}
+function isReserved(r, c, n) {
+  // The finders with their separators and format information, and the timing patterns
+  return (r < 9 && c < 9) || (r < 9 && c >= n - 8) || (r >= n - 8 && c < 9) || r === 6 || c === 6;
+}
+
+function logoBox(n) {
+  if(!logo) return null;
+  const side = n * $("logoSize").value / 100;
+  const a = logo.w / logo.h;
+  const w = a >= 1 ? side : side * a, h = a >= 1 ? side / a : side;
+  return {x: (n - w) / 2, y: (n - h) / 2, w, h};
+}
+
+function buildMatrix(enc) {
+  const {q, n} = enc;
+  const m = [];
+  for(let r = 0; r < n; r++) { m.push([]); for(let c = 0; c < n; c++) m[r].push(q.isDark(r, c)); }
+  const box = logoBox(n);
+  if(box && $("logoClear").checked) {
+    const p = 0.35;
+    for(let r = 0; r < n; r++) for(let c = 0; c < n; c++)
+      if(c + 1 > box.x - p && c < box.x + box.w + p && r + 1 > box.y - p && r < box.y + box.h + p && !isReserved(r, c, n)) m[r][c] = false;
+  }
+  return m;
+}
+
+function buildGeometry(m, n, quiet, version) {
+  const style = $("modStyle").value, mod = [], eye = [];
+  // The alignment patterns are drawn whole, like little eyes, so that dotted and
+  // tiled styles don't break them up: scanners look for their solid ring
+  const align = alignmentCentres(version);
+  const inAlign = new Set();
+  for(const [r, c] of align) for(let i = -2; i <= 2; i++) for(let j = -2; j <= 2; j++) inAlign.add((r + i) * n + c + j);
+  const dark = (r, c) => r >= 0 && c >= 0 && r < n && c < n && m[r][c] && !isFinder(r, c, n) && (style === "square" || !inAlign.has(r * n + c));
+  const o = quiet;
+  for(let r = 0; r < n; r++) {
+    if(style === "square") {
+      // Runs along each row, to keep the files small
+      for(let c = 0; c < n; c++) {
+        if(!dark(r, c)) continue;
+        let e = c; while(dark(r, e + 1)) e++;
+        roundRect(mod, o + c, o + r, e - c + 1, 1, [0, 0, 0, 0]);
+        c = e;
+      }
+      continue;
+    }
+    for(let c = 0; c < n; c++) {
+      if(!dark(r, c)) continue;
+      const x = o + c, y = o + r;
+      if(style === "rounded") {
+        const up = dark(r - 1, c), dn = dark(r + 1, c), lf = dark(r, c - 1), rt = dark(r, c + 1), R = 0.5;
+        roundRect(mod, x, y, 1, 1, [!up && !lf ? R : 0, !up && !rt ? R : 0, !dn && !rt ? R : 0, !dn && !lf ? R : 0]);
+      } else if(style === "dots") {
+        roundRect(mod, x + 0.07, y + 0.07, 0.86, 0.86, [0.43, 0.43, 0.43, 0.43]);
+      } else if(style === "tiles") {
+        roundRect(mod, x + 0.1, y + 0.1, 0.8, 0.8, [0.14, 0.14, 0.14, 0.14]);
+      } else if(style === "diamonds") {
+        polygon(mod, [[x + 0.5, y - 0.02], [x + 1.02, y + 0.5], [x + 0.5, y + 1.02], [x - 0.02, y + 0.5]]);
+      }
+    }
+  }
+  // The three eyes: a 7×7 frame with a 5×5 hole, and a 3×3 centre
+  // Frames and centres always match: scanners compare their proportions across the
+  // eye and along its diagonal, and mixed shapes (a round centre in a square frame)
+  // often fail to read
+  const fs = $("eyeStyle").value, bs = fs;
+  const radii = (style, size, which) => {
+    const big = size / 2;
+    if(style === "square") return [0, 0, 0, 0];
+    if(style === "circle") return [big, big, big, big];
+    if(style === "rounded") { const r = size * 0.3; return [r, r, r, r]; }
+    // Leaf: round the outer corner and the one facing the middle. Not all the way
+    // to a quarter circle: scanners check the eye's proportions along its diagonal
+    const r = size * 0.38;
+    return which === 0 ? [r, 0, r, 0] : [0, r, 0, r];
+  };
+  [[0, 0], [n - 7, 0], [0, n - 7]].forEach(([c, r], which) => {
+    const x = o + c, y = o + r;
+    roundRect(eye, x, y, 7, 7, radii(fs, 7, which));
+    roundRect(eye, x + 1, y + 1, 5, 5, radii(fs, 5, which), true);
+    roundRect(eye, x + 2, y + 2, 3, 3, radii(bs, 3, which));
+  });
+  if(style !== "square") for(const [r, c] of align) {
+    // Skip any the logo has cleared
+    if(!m[r - 2][c - 2] || !m[r][c]) continue;
+    const x = o + c - 2, y = o + r - 2;
+    const rr = fs === "square" ? 0 : fs === "rounded" ? 1.2 : 2.5;
+    roundRect(mod, x, y, 5, 5, [rr, rr, rr, rr]);
+    roundRect(mod, x + 1, y + 1, 3, 3, [rr && rr - 1, rr && rr - 1, rr && rr - 1, rr && rr - 1].map(v => fs === "circle" ? 1.5 : v), true);
+    const br = bs === "square" ? 0 : 0.5;
+    roundRect(mod, x + 2, y + 2, 1, 1, [br, br, br, br]);
+  }
+  return {mod, eye, N: n + 2 * quiet};
+}
+
+/* ---------- Writing paths ---------- */
+
+const fmt = v => { const s = (Math.round(v * 1000) / 1000).toString(); return s === "-0" ? "0" : s; };
+
+function svgPath(cmds) {
+  let d = "";
+  for(const c of cmds) d += c[0] + c.slice(1).map(fmt).join(" ");
+  return d;
+}
+// PDF operators; the EPS defines the same names
+function opsPath(cmds) {
+  const out = [];
+  for(const c of cmds) {
+    const a = c.slice(1).map(fmt).join(" ");
+    out.push(c[0] === "M" ? a + " m" : c[0] === "L" ? a + " l" : c[0] === "C" ? a + " c" : "h");
+  }
+  return out.join("\n") + "\n";
+}
+
+const hexRGB = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const unitRGB = h => hexRGB(h).map(v => fmt(v / 255)).join(" ");
+
+/* ---------- Building and drawing ---------- */
+
+function colours() {
+  const fg = $("fg").value, bg = $("bg").value;
+  return {fg, bg, eye: $("eyeOwn").checked ? $("eyeCol").value : fg, transparent: $("transparent").checked};
+}
+
+function update() {
+  const t = TYPES[state.type];
+  const payload = t.build(vals());
+  $("payload").textContent = payload || "(nothing yet)";
+  $("quietVal").textContent = $("quiet").value;
+  $("logoSizeVal").textContent = $("logoSize").value;
+  $("eyeColField").style.visibility = $("eyeOwn").checked ? "visible" : "hidden";
+  $("bg").disabled = $("transparent").checked;
+  $("codeWrap").classList.toggle("transparent", $("transparent").checked);
+  saveSettings();
+  current = null;
+  if(!payload) { showEmpty("Fill in the details<br>to make a code"); return; }
+  let enc;
+  try { enc = encode(payload, $("ecl").value, +$("minVer").value); }
+  catch(e) { showEmpty("Couldn't make a code: " + e); return; }
+  if(!enc) { showEmpty("Too much to fit in a QR code at this error correction.<br>Try less text or lower error correction."); return; }
+  const quiet = +$("quiet").value;
+  const matrix = buildMatrix(enc);
+  const geom = buildGeometry(matrix, enc.n, quiet, enc.version);
+  current = {payload, ...enc, matrix, quiet, geom, dMod: svgPath(geom.mod), dEye: svgPath(geom.eye), bytes: qrcode.stringToBytes(payload).length};
+  $("empty").classList.remove("show");
+  enableExports(true);
+  drawPreview();
+  const info = [`Version ${enc.version}`, `${enc.n}×${enc.n} modules`, `${$("ecl").selectedOptions[0].textContent.split(" ")[0]} error correction`,
+    enc.mode === "Byte" ? `${current.bytes} bytes` : `${payload.length} ${enc.mode === "Numeric" ? "digits" : "characters"} (${enc.mode.toLowerCase()} mode)`];
+  $("info").textContent = info.join(" · ");
+  updateSizeNote();
+  warnings();
+  scheduleCheck();
+}
+
+function showEmpty(html) {
+  $("empty").innerHTML = html;
+  $("empty").classList.add("show");
+  $("check").textContent = ""; $("warn").textContent = ""; $("info").textContent = "";
+  enableExports(false);
+  const c = $("preview"), ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, c.width, c.height);
+}
+
+function enableExports(on) {
+  document.querySelectorAll("[data-save], #copyImg, #copySvg, #copyText, #share, #print").forEach(b => b.disabled = !on);
+}
+
+// Draw the code onto a 2D context, px pixels square
+function drawCode(ctx, px, {opaque = false} = {}) {
+  const {geom, dMod, dEye} = current, col = colours(), s = px / geom.N;
+  ctx.save();
+  ctx.clearRect(0, 0, px, px);
+  if(!col.transparent || opaque) { ctx.fillStyle = col.transparent ? "#ffffff" : col.bg; ctx.fillRect(0, 0, px, px); }
+  ctx.scale(s, s);
+  ctx.fillStyle = col.fg; ctx.fill(new Path2D(dMod));
+  ctx.fillStyle = col.eye; ctx.fill(new Path2D(dEye));
+  const box = logoBox(current.n);
+  if(box) {
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(logo.img, current.quiet + box.x, current.quiet + box.y, box.w, box.h);
+  }
+  ctx.restore();
+}
+
+function drawPreview() {
+  if(!current) return;
+  const stage = $("stage"), readout = $("readout");
+  const cs = getComputedStyle(stage);
+  const availW = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const availH = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - readout.offsetHeight - parseFloat(cs.rowGap || 0);
+  const size = Math.max(120, Math.floor(Math.min(availW, availH, 640)));
+  const dpr = window.devicePixelRatio || 1;
+  const c = $("preview");
+  c.style.width = c.style.height = size + "px";
+  c.width = c.height = Math.round(size * dpr);
+  drawCode(c.getContext("2d"), c.width);
+}
+
+function rasterSize() {
+  const N = current ? current.geom.N : 29;
+  let px = Math.max(16, Math.min(8000, Math.round(+$("px").value || 1024)));
+  if($("crisp").checked) px = Math.max(1, Math.round(px / N)) * N;
+  return px;
+}
+function updateSizeNote() {
+  if(!current) return;
+  const px = rasterSize(), mm = +$("mm").value || 40;
+  const dpi = Math.round(px / (mm / 25.4));
+  $("sizeNote").textContent = `Images will be ${px}×${px} pixels` + ($("crisp").checked ? ` (${px / current.geom.N} per module)` : "") +
+    `; at ${mm} mm that is ${dpi} dpi, with modules ${(mm / current.geom.N).toFixed(2)} mm across.`;
+}
+
+/* ---------- Checks ---------- */
+
+function luminance(hex) {
+  return hexRGB(hex).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); })
+    .reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+}
+
+function warnings() {
+  const col = colours(), w = [];
+  const bgL = col.transparent ? 1 : luminance(col.bg);
+  for(const [name, c] of [["code", col.fg], ["eyes", col.eye]]) {
+    const L = luminance(c);
+    if(L > bgL) { w.push(`Light ${name} on a dark background: some scanners only read dark on light.`); break; }
+    if((bgL + 0.05) / (L + 0.05) < 3.5) { w.push(`The ${name} and background are close in tone: some scanners will struggle.`); break; }
+  }
+  if(col.transparent) w.push("See-through: make sure what's behind it is light and plain.");
+  if(current.quiet < 2) w.push("A margin under 2 modules may stop it scanning when it's next to other things.");
+  if(state.type === "epc" && logo) w.push("Bank transfer codes are meant to have no logo.");
+  $("warn").textContent = w.join(" ");
+}
+
+let checkTimer = 0;
+function scheduleCheck() {
+  $("check").className = ""; $("check").textContent = "Checking…";
+  clearTimeout(checkTimer);
+  checkTimer = setTimeout(runCheck, 180);
+}
+// Read the code back from a rendering of `size` pixels: true, false, or "wrong" for the wrong text
+function readBack(size) {
+  const pad = Math.round(size * 0.06), px = size + 2 * pad;
+  const c = document.createElement("canvas");
+  c.width = c.height = px;
+  const ctx = c.getContext("2d", {willReadFrequently: true});
+  // Leave room round the outside even with no margin, as there would be in real life
+  ctx.fillStyle = colours().transparent ? "#ffffff" : colours().bg;
+  ctx.fillRect(0, 0, px, px);
+  ctx.translate(pad, pad);
+  drawCode(ctx, size, {opaque: true});
+  let res = null;
+  try { res = jsQR(ctx.getImageData(0, 0, px, px).data, px, px, {inversionAttempts: "attemptBoth"}); } catch(e) {}
+  if(!res) return false;
+  return res.data === current.payload || new TextDecoder().decode(new Uint8Array(res.binaryData)) === current.payload || "wrong";
+}
+
+function runCheck() {
+  if(!current || typeof jsQR !== "function") { $("check").textContent = ""; return; }
+  // At a few sizes, as a phone might see it close up or from further off
+  const N = current.geom.N;
+  const results = [3.3, 6.2, 11.4].map(per => readBack(Math.min(1400, Math.round(per * N))));
+  const good = results.filter(r => r === true).length;
+  $("check").className = good === results.length ? "good" : "bad";
+  $("check").textContent =
+    good === results.length ? "✓ Reads back correctly" :
+    results.includes("wrong") ? "✗ Reads back wrongly: try more error correction" :
+    good ? "⚠ Marginal: reads back at some sizes but not others. Try more error correction, a smaller logo or plainer eyes" :
+    "✗ Can't be read back: try more error correction, more contrast, a smaller logo or plainer shapes";
+}
+
+/* ---------- Files ---------- */
+
+function fileBase() {
+  const t = TYPES[state.type];
+  let name = "";
+  try { name = t.name ? t.name(vals()) : ""; } catch(e) {}
+  const slug = String(name || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+  return "qr-" + (slug || state.type);
+}
+
+function svgText({widthAttr} = {}) {
+  const {geom, dMod, dEye} = current, col = colours(), N = geom.N;
+  const px = rasterSize();
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N} ${N}" ${widthAttr || `width="${px}" height="${px}"`}>\n`;
+  if(!col.transparent) s += `<rect width="${N}" height="${N}" fill="${col.bg}"/>\n`;
+  s += `<path fill="${col.fg}" d="${dMod}"/>\n<path fill="${col.eye}" d="${dEye}"/>\n`;
+  const box = logoBox(current.n);
+  if(box) s += `<image x="${fmt(current.quiet + box.x)}" y="${fmt(current.quiet + box.y)}" width="${fmt(box.w)}" height="${fmt(box.h)}" preserveAspectRatio="xMidYMid meet" href="${logo.src}"/>\n`;
+  return s + "</svg>\n";
+}
+
+function rasterBlob(type, quality) {
+  const px = rasterSize(), c = document.createElement("canvas");
+  c.width = c.height = px;
+  drawCode(c.getContext("2d"), px, {opaque: type !== "image/png" && !(type === "image/webp" && colours().transparent)});
+  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("The browser couldn't make the image")), type, quality));
+}
+
+const CRC = (() => { const t = new Uint32Array(256); for(let n = 0; n < 256; n++) { let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xffffffff; for(let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+
+// Add a pHYs chunk so the PNG knows its print size
+async function pngBlob() {
+  const blob = await rasterBlob("image/png");
+  const b = new Uint8Array(await blob.arrayBuffer());
+  const dpi = rasterSize() / ((+$("mm").value || 40) / 25.4);
+  const ppm = Math.round(dpi / 0.0254);
+  const chunk = new Uint8Array(21), dv = new DataView(chunk.buffer);
+  dv.setUint32(0, 9); chunk.set([0x70, 0x48, 0x59, 0x73], 4);
+  dv.setUint32(8, ppm); dv.setUint32(12, ppm); chunk[16] = 1;
+  dv.setUint32(17, crc32(chunk.subarray(4, 17)));
+  const ihdrEnd = 8 + 8 + 13 + 4;
+  return new Blob([b.subarray(0, ihdrEnd), chunk, b.subarray(ihdrEnd)], {type: "image/png"});
+}
+
+// The logo as pixels for PDF and EPS, at most `max` pixels on its longer side
+function logoPixels(max) {
+  const sc = Math.min(1, max / Math.max(logo.w, logo.h));
+  const w = Math.max(1, Math.round(logo.w * sc)), h = Math.max(1, Math.round(logo.h * sc));
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const ctx = c.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(logo.img, 0, 0, w, h);
+  return {w, h, data: ctx.getImageData(0, 0, w, h).data};
+}
+
+async function deflate(u8) {
+  if(typeof CompressionStream === "undefined") return null;
+  const stream = new Blob([u8]).stream().pipeThrough(new CompressionStream("deflate"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+function mmToPt(mm) { return mm * 72 / 25.4; }
+
+async function pdfBlob() {
+  const {geom} = current, col = colours(), N = geom.N;
+  const W = mmToPt(+$("mm").value || 40), s = W / N;
+  let cs = "";
+  if(!col.transparent) cs += `${unitRGB(col.bg)} rg\n0 0 ${fmt(W)} ${fmt(W)} re f\n`;
+  // Module units, with y running down the page as on screen
+  cs += `q\n${fmt(s)} 0 0 ${fmt(-s)} 0 ${fmt(W)} cm\n${unitRGB(col.fg)} rg\n${opsPath(geom.mod)}f\n${unitRGB(col.eye)} rg\n${opsPath(geom.eye)}f\nQ\n`;
+  const box = logoBox(current.n);
+  let img = null;
+  if(box) {
+    const p = logoPixels(1200);
+    const rgb = new Uint8Array(p.w * p.h * 3), alpha = new Uint8Array(p.w * p.h);
+    for(let i = 0, j = 0; i < p.w * p.h; i++) { rgb[j++] = p.data[i * 4]; rgb[j++] = p.data[i * 4 + 1]; rgb[j++] = p.data[i * 4 + 2]; alpha[i] = p.data[i * 4 + 3]; }
+    const zr = await deflate(rgb), za = await deflate(alpha);
+    img = {w: p.w, h: p.h, rgb: zr || rgb, alpha: za || alpha, filter: zr ? "/Filter /FlateDecode " : ""};
+    const x = (current.quiet + box.x) * s, y = W - (current.quiet + box.y + box.h) * s;
+    cs += `q\n${fmt(box.w * s)} 0 0 ${fmt(box.h * s)} ${fmt(x)} ${fmt(y)} cm\n/Logo Do\nQ\n`;
+  }
+  const te = new TextEncoder(), parts = [], offsets = [];
+  let length = 0;
+  const put = x => { const b = typeof x === "string" ? te.encode(x) : x; parts.push(b); length += b.length; };
+  const obj = (i, dict, stream) => {
+    offsets[i] = length;
+    put(`${i} 0 obj\n`);
+    if(stream) { put(dict.replace(/>>$/, `/Length ${stream.length} >>`) + "\nstream\n"); put(stream); put("\nendstream"); }
+    else put(dict);
+    put("\nendobj\n");
+  };
+  put("%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n");
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${fmt(W)} ${fmt(W)}] /Resources << ${img ? "/XObject << /Logo 6 0 R >> " : ""}>> /Contents 4 0 R >>`);
+  obj(4, "<< >>", te.encode(cs));
+  obj(5, `<< /Title (QR code) /Creator (QR Codulator) /Producer (QR Codulator) >>`);
+  if(img) {
+    obj(6, `<< /Type /XObject /Subtype /Image /Width ${img.w} /Height ${img.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 ${img.filter}/SMask 7 0 R >>`, img.rgb);
+    obj(7, `<< /Type /XObject /Subtype /Image /Width ${img.w} /Height ${img.h} /ColorSpace /DeviceGray /BitsPerComponent 8 ${img.filter}>>`, img.alpha);
+  }
+  const count = img ? 8 : 6, xref = length;
+  let x = `xref\n0 ${count}\n0000000000 65535 f \n`;
+  for(let i = 1; i < count; i++) x += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+  put(x + `trailer\n<< /Size ${count} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, {type: "application/pdf"});
+}
+
+function epsBlob() {
+  const {geom} = current, col = colours(), N = geom.N;
+  const W = mmToPt(+$("mm").value || 40), s = W / N;
+  let e = `%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 ${Math.ceil(W)} ${Math.ceil(W)}\n%%HiResBoundingBox: 0 0 ${fmt(W)} ${fmt(W)}\n` +
+    `%%Title: QR code\n%%Creator: QR Codulator\n%%Pages: 1\n%%EndComments\n` +
+    `/m {moveto} bind def /l {lineto} bind def /c {curveto} bind def /h {closepath} bind def\ngsave\n`;
+  if(!col.transparent) e += `${unitRGB(col.bg)} setrgbcolor\nnewpath 0 0 moveto ${fmt(W)} 0 lineto ${fmt(W)} ${fmt(W)} lineto 0 ${fmt(W)} lineto closepath fill\n`;
+  e += `gsave\n0 ${fmt(W)} translate ${fmt(s)} ${fmt(-s)} scale\n${unitRGB(col.fg)} setrgbcolor\nnewpath\n${opsPath(geom.mod)}fill\n${unitRGB(col.eye)} setrgbcolor\nnewpath\n${opsPath(geom.eye)}fill\ngrestore\n`;
+  const box = logoBox(current.n);
+  if(box) {
+    // PostScript images have no transparency: the logo is laid on the background colour
+    const p = logoPixels(400), under = hexRGB(col.transparent ? "#ffffff" : col.bg);
+    const x = (current.quiet + box.x) * s, y = W - (current.quiet + box.y + box.h) * s;
+    e += `gsave\n${fmt(x)} ${fmt(y)} translate ${fmt(box.w * s)} ${fmt(box.h * s)} scale\n/picstr ${p.w * 3} string def\n` +
+      `${p.w} ${p.h} 8 [${p.w} 0 0 ${-p.h} 0 ${p.h}] {currentfile picstr readhexstring pop} false 3 colorimage\n`;
+    let hex = "", line = "";
+    for(let i = 0; i < p.w * p.h; i++) {
+      const a = p.data[i * 4 + 3] / 255;
+      for(let k = 0; k < 3; k++) {
+        line += Math.round(p.data[i * 4 + k] * a + under[k] * (1 - a)).toString(16).padStart(2, "0");
+        if(line.length >= 78) { hex += line + "\n"; line = ""; }
+      }
+    }
+    e += hex + (line ? line + "\n" : "") + "grestore\n";
+  }
+  e += "grestore\nshowpage\n%%EOF\n";
+  return new Blob([e], {type: "application/postscript"});
+}
+
+function textArt() {
+  const {matrix, n, quiet} = current, N = n + 2 * quiet;
+  const dark = (x, y) => { const r = y - quiet, c = x - quiet; return r >= 0 && c >= 0 && r < n && c < n && matrix[r][c]; };
+  const out = [];
+  for(let y = 0; y < N; y += 2) {
+    let s = "";
+    for(let x = 0; x < N; x++) { const a = dark(x, y), b = dark(x, y + 1); s += a && b ? "█" : a ? "▀" : b ? "▄" : " "; }
+    out.push(s);
+  }
+  return out.join("\n") + "\n";
+}
+
+function download(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+
+async function save(kind) {
+  if(!current) return;
+  try {
+    const base = fileBase();
+    if(kind === "png") download(await pngBlob(), base + ".png");
+    else if(kind === "jpg") download(await rasterBlob("image/jpeg", 0.95), base + ".jpg");
+    else if(kind === "webp") {
+      const b = await rasterBlob("image/webp", 1);
+      if(b.type !== "image/webp") return toast("This browser can't make WebP images");
+      download(b, base + ".webp");
+    }
+    else if(kind === "svg") download(new Blob([svgText()], {type: "image/svg+xml"}), base + ".svg");
+    else if(kind === "pdf") download(await pdfBlob(), base + ".pdf");
+    else if(kind === "eps") download(epsBlob(), base + ".eps");
+  } catch(e) { toast("Couldn't save: " + e.message); }
+}
+
+async function copy(what) {
+  if(!current) return;
+  try {
+    if(what === "img") {
+      if(!navigator.clipboard || !window.ClipboardItem) throw new Error("this browser can't copy images");
+      // Safari wants the promise handed over straight away, within the tap
+      await navigator.clipboard.write([new ClipboardItem({"image/png": pngBlob()})]);
+      toast("Image copied");
+    } else {
+      await navigator.clipboard.writeText(what === "svg" ? svgText() : textArt());
+      toast(what === "svg" ? "SVG copied" : "Copied as text");
+    }
+  } catch(e) { toast("Couldn't copy: " + e.message); }
+}
+
+async function share() {
+  try {
+    const file = new File([await pngBlob()], fileBase() + ".png", {type: "image/png"});
+    await navigator.share({files: [file], title: "QR code"});
+  } catch(e) { if(e.name !== "AbortError") toast("Couldn't share: " + e.message); }
+}
+
+function print() {
+  if(!current) return;
+  const mm = +$("mm").value || 40;
+  $("printArea").innerHTML = svgText({widthAttr: `width="${mm}mm" height="${mm}mm"`});
+  window.print();
+}
+
+let toastTimer = 0;
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+/* ---------- The logo ---------- */
+
+function loadLogo(file) {
+  if(!file || !/^image\//.test(file.type)) return toast("That isn't a picture");
+  const r = new FileReader();
+  r.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      // SVGs without a size report none; treat them as square
+      const w = img.naturalWidth || 512, h = img.naturalHeight || 512;
+      logo = {img, src: r.result, w, h};
+      $("logoThumb").src = r.result; $("logoThumb").style.display = "block";
+      $("logoRemove").disabled = false;
+      if(["L", "M"].includes($("ecl").value)) { $("ecl").value = "H"; toast("Error correction turned up to High for the logo"); }
+      update();
+    };
+    img.onerror = () => toast("Couldn't read that picture");
+    img.src = r.result;
+  };
+  r.readAsDataURL(file);
+}
+
+/* ---------- Wiring up ---------- */
+
+for(let v = 1; v <= 40; v++) $("minVer").append(new Option(v === 1 ? "As small as possible" : `At least version ${v} (${v * 4 + 17}×${v * 4 + 17})`, v));
+loadSettings();
+renderTypes();
+renderFields();
+
+for(const k of LOOK_KEYS) {
+  const el = $(k);
+  el.addEventListener(el.tagName === "SELECT" || el.type === "checkbox" || el.type === "color" ? "change" : "input", () => { if(k === "px" || k === "mm" || k === "crisp") { updateSizeNote(); saveSettings(); } else update(); });
+  if(el.type === "color") el.addEventListener("input", update);
+}
+$("resetLook").onclick = () => {
+  $("fg").value = "#000000"; $("bg").value = "#ffffff";
+  $("eyeOwn").checked = false; $("transparent").checked = false;
+  $("modStyle").value = $("eyeStyle").value = "square";
+  update();
+};
+$("logoPick").onclick = () => $("logoFile").click();
+$("logoFile").onchange = e => { loadLogo(e.target.files[0]); e.target.value = ""; };
+$("logoRemove").onclick = () => { logo = null; $("logoThumb").style.display = "none"; $("logoRemove").disabled = true; update(); };
+document.querySelectorAll("[data-save]").forEach(b => b.onclick = () => save(b.dataset.save));
+$("copyImg").onclick = () => copy("img");
+$("copySvg").onclick = () => copy("svg");
+$("copyText").onclick = () => copy("text");
+$("print").onclick = print;
+if(navigator.canShare && navigator.canShare({files: [new File([new Uint8Array(1)], "x.png", {type: "image/png"})]})) {
+  $("share").hidden = false;
+  $("share").onclick = share;
+}
+
+const stage = $("stage");
+stage.addEventListener("dragover", e => { e.preventDefault(); stage.classList.add("dropping"); });
+stage.addEventListener("dragleave", () => stage.classList.remove("dropping"));
+stage.addEventListener("drop", e => { e.preventDefault(); stage.classList.remove("dropping"); loadLogo(e.dataTransfer.files[0]); });
+new ResizeObserver(() => drawPreview()).observe(stage);
+
+update();
+</script>
+</body>
+</html>
