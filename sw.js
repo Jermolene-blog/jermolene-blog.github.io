@@ -30,7 +30,7 @@ responses can still be stored.
 "use strict";
 
 self.PRECACHE = {
-	"version": "66d765d2c069f0a3",
+	"version": "be1ba314fe7fb175",
 	"urls": [
 		"/games/",
 		"/toys/",
@@ -279,6 +279,15 @@ self.PRECACHE = {
 		"/tools/over-underiser/",
 		"/tools/over-underiser/manifest.webmanifest",
 		"/tools/pwa.js",
+		"/tools/qr-codulator/apple-touch-icon.png",
+		"/tools/qr-codulator/icon-192.png",
+		"/tools/qr-codulator/icon-512.png",
+		"/tools/qr-codulator/icon.svg",
+		"/tools/qr-codulator/",
+		"/tools/qr-codulator/jsQR.min.js",
+		"/tools/qr-codulator/LICENSE-jsqr",
+		"/tools/qr-codulator/manifest.webmanifest",
+		"/tools/qr-codulator/qrcode.js",
 		"/tools/tunerful/apple-touch-icon.png",
 		"/tools/tunerful/icon-192.png",
 		"/tools/tunerful/icon-512.png",
@@ -318,6 +327,7 @@ self.PRECACHE = {
 		"/screenshots/tools/over-underiser.webp",
 		"/screenshots/toys/patternising.webp",
 		"/screenshots/games/plong.webp",
+		"/screenshots/tools/qr-codulator.webp",
 		"/screenshots/toys/quadrille.webp",
 		"/screenshots/games/quizbuzz.webp",
 		"/screenshots/toys/radialator.webp",
