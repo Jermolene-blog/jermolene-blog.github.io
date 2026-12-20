@@ -1,6 +1,6 @@
 {
-	"name": "QR Codulator",
-	"short_name": "QR Codulator",
+	"name": "QR Codifier",
+	"short_name": "QR Codifier",
 	"description": "Make QR codes for links, text, Wi-Fi, contacts, email, phone calls, texts, WhatsApp, places, calendar events and bank transfers; style them, add a logo, check they still scan and save them as PNG, JPEG, WebP, SVG, PDF or EPS",
 	"id": "/tools/qr-codifier/",
 	"start_url": "/tools/qr-codifier/",

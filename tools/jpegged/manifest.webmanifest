@@ -1,6 +1,6 @@
 {
-	"name": "Jpegulator",
-	"short_name": "Jpegulator",
+	"name": "Jpegged",
+	"short_name": "Jpegged",
 	"description": "Turn PNG, WebP, TIFF and other images into JPEGs, cropped and resized alike, one at a time or a whole folder into a ZIP",
 	"id": "/tools/jpegged/",
 	"start_url": "/tools/jpegged/",

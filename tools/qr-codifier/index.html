@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Jermolene">
-<meta property="og:title" content="QR Codulator">
+<meta property="og:title" content="QR Codifier">
 <meta property="og:description" content="Make QR codes for links, text, Wi-Fi, contacts, email, phone calls, texts, WhatsApp, places, calendar events and bank transfers; style them, add a logo, check they still scan and save them as PNG, JPEG, WebP, SVG, PDF or EPS">
 <meta property="og:url" content="https://jermolene.com/tools/qr-codifier/">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:image" content="https://jermolene.com/social/tools/qr-codifier.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="QR Codulator: QR codes of every kind, styled, checked and saved in every useful format">
+<meta property="og:image:alt" content="QR Codifier: QR codes of every kind, styled, checked and saved in every useful format">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>QR Codulator</title>
+<title>QR Codifier</title>
 <meta name="description" content="Make QR codes for links, text, Wi-Fi, contacts, email, phone calls, texts, WhatsApp, places, calendar events and bank transfers; style them, add a logo, check they still scan and save them as PNG, JPEG, WebP, SVG, PDF or EPS">
 <meta name="toy-tagline" content="QR codes of every kind, styled, checked and saved in every useful format">
 <meta name="toy-category" content="tools">
@@ -119,7 +119,7 @@
 <body>
 
 <header>
-  <h1><a href="/tools/">QR Codulator</a></h1>
+  <h1><a href="/tools/">QR Codifier</a></h1>
   <span class="tagline">QR codes of every kind, styled, checked and saved in every useful format</span>
 </header>
 
@@ -262,7 +262,7 @@
 "use strict";
 
 /* ===================================================================
-   QR Codulator
+   QR Codifier
 
    Encoding is Kazuhiko Arase's qrcode-generator (qrcode.js, MIT), with
    byte mode switched to UTF-8. Every rendering goes through one geometry:
@@ -282,7 +282,7 @@
 qrcode.stringToBytes = s => Array.from(new TextEncoder().encode(s));
 
 const $ = id => document.getElementById(id);
-const STORE = "qr-codulator";
+const STORE = "qr-codifier";
 
 /* ---------- Content types ---------- */
 
@@ -1009,7 +1009,7 @@ async function pdfBlob() {
   obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
   obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${fmt(W)} ${fmt(W)}] /Resources << ${img ? "/XObject << /Logo 6 0 R >> " : ""}>> /Contents 4 0 R >>`);
   obj(4, "<< >>", te.encode(cs));
-  obj(5, `<< /Title (QR code) /Creator (QR Codulator) /Producer (QR Codulator) >>`);
+  obj(5, `<< /Title (QR code) /Creator (QR Codifier) /Producer (QR Codifier) >>`);
   if(img) {
     obj(6, `<< /Type /XObject /Subtype /Image /Width ${img.w} /Height ${img.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 ${img.filter}/SMask 7 0 R >>`, img.rgb);
     obj(7, `<< /Type /XObject /Subtype /Image /Width ${img.w} /Height ${img.h} /ColorSpace /DeviceGray /BitsPerComponent 8 ${img.filter}>>`, img.alpha);
@@ -1025,7 +1025,7 @@ function epsBlob() {
   const {geom} = current, col = colours(), N = geom.N;
   const W = mmToPt(+$("mm").value || 40), s = W / N;
   let e = `%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 ${Math.ceil(W)} ${Math.ceil(W)}\n%%HiResBoundingBox: 0 0 ${fmt(W)} ${fmt(W)}\n` +
-    `%%Title: QR code\n%%Creator: QR Codulator\n%%Pages: 1\n%%EndComments\n` +
+    `%%Title: QR code\n%%Creator: QR Codifier\n%%Pages: 1\n%%EndComments\n` +
     `/m {moveto} bind def /l {lineto} bind def /c {curveto} bind def /h {closepath} bind def\ngsave\n`;
   if(!col.transparent) e += `${unitRGB(col.bg)} setrgbcolor\nnewpath 0 0 moveto ${fmt(W)} 0 lineto ${fmt(W)} ${fmt(W)} lineto 0 ${fmt(W)} lineto closepath fill\n`;
   e += `gsave\n0 ${fmt(W)} translate ${fmt(s)} ${fmt(-s)} scale\n${unitRGB(col.fg)} setrgbcolor\nnewpath\n${opsPath(geom.mod)}fill\n${unitRGB(col.eye)} setrgbcolor\nnewpath\n${opsPath(geom.eye)}fill\ngrestore\n`;
