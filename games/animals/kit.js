@@ -1,11 +1,11 @@
 /* AnimalKit: the animals that the bear games (Bear Beat, Bear Scare, Bowling Bear and Trackaholic) offer
    besides the bear, and what the games need to know about their rigs, which are named differently from the bear's.
 
-   The models are WildMesh 3D's free demo animals (CC BY-NC 4.0) and Animal Animator's tiger and elephant (CC BY 4.0),
-   slimmed by toys-src/animals/tools/build.mjs into <id>.js beside this file, each of which adds itself to
+   The models are WildMesh 3D's free demo animals (CC BY-NC 4.0), Animal Animator's tiger and elephant and hino's
+   cat (both CC BY 4.0), slimmed by toys-src/animals/tools/build.mjs into <id>.js beside this file, each of which adds itself to
    window.ANIMAL_MODELS. They arrive as scripts, not fetched, so that the games work when opened from disk. Their
-   gaits (GAITS) stay on the spot. The demos have only an idle and a walk; the tiger also trots and gallops and the
-   elephant runs. Each may have a CHEER (a roar, a trunk raised). The games fake
+   gaits (GAITS) stay on the spot. The demos have only an idle and a walk; the tiger also trots and gallops, and the
+   elephant and cat run. Each may have a CHEER (a roar, a trunk raised). The games fake
    the bear's other moves. The bear itself stays in each game.
 
    This is a classic script for the same reason; the games pass in their own THREE (or just its Matrix4, Vector3
@@ -24,11 +24,12 @@
 			demo('alligator', 'Alligator', 'ALLIGATOR', '80af5463728149baba78b12f70f6ff5c'),
 			demo('honey-badger', 'Honey Badger', 'HONEY BADGER', '493479902bdd4285a6342b3bde5ab75e'),
 			byAA('tiger', 'Tiger', 'Siberian Tiger - Rigged, Animated, Fur (Amur)', 'siberian-tiger-rigged-animated-fur-amur-860f119b7a9f485096136789eedee908'),
-			byAA('elephant', 'Elephant', 'African Elephant Bull - Rigged & Animated', 'african-elephant-bull-rigged-animated-436483857ce84c77bd0f6c76fb3d4d2d')
+			byAA('elephant', 'Elephant', 'African Elephant Bull - Rigged & Animated', 'african-elephant-bull-rigged-animated-436483857ce84c77bd0f6c76fb3d4d2d'),
+			{ id: 'cat', name: 'Cat', title: 'cat animation', author: 'hino', authorUrl: 'https://sketchfab.com/Slava251114', credit: '“cat animation” by hino', licence: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/cat-animation-9c5c0721cc3b4c068706085a2b3e0dc8' }
 		],
 		// the clips the games play as gaits, slowest first, and the one-shot an animal may cheer with
 		GAITS: ['Walk', 'Trot', 'Run', 'Gallop'],
-		CHEER: /^(Howl|Roar|Attack)$/,
+		CHEER: /^(Howl|Roar|Attack|Jump)$/,
 		licenceUrl: a => a.licence === 'CC BY 4.0' ? 'https://creativecommons.org/licenses/by/4.0/' : 'https://creativecommons.org/licenses/by-nc/4.0/',
 		info: id => K.ANIMALS.find(a => a.id === id) || K.ANIMALS[0],
 
@@ -51,10 +52,14 @@
 
 		// The bones the games use, found by name in the bear's rig ('RigHead_021'), WildMesh's demos' ('Head_08') or
 		// Animal Animator's ('DEF-head_86', 'DEF-neck.01_89', 'DEF-spine_01_81', 'DEF-foot.L_22', 'DEF-pad_fore.L_60',
-		// whose dots three.js takes out as it loads them: 'DEF-neck01_89', 'DEF-footL_22').
+		// whose dots three.js takes out as it loads them: 'DEF-neck01_89', 'DEF-footL_22') or the cat's ('cu_cat_hips_03',
+		// 'cu_cat_neck0_00', 'cu_cat_L_foot_07', 'cu_cat_R_hand_047').
 		// `back` is the pelvis, or the alligator's first spine bone, which with the head gives the facing
 		rig(model) {
+			const CAT = { head: 'Head', hips: 'Pelvis', spine1: 'Spine1', spine2: 'Spine2', neck0: 'Neck1', neck1: 'Neck2',
+				L_foot: 'FootL', R_foot: 'FootR', L_hand: 'HandL', R_hand: 'HandR' };
 			const B = {}, name = n => { n = n.replace(/_\d+$/, '').replace(/^Rig/, '');
+				if (n.startsWith('cu_cat_')) { n = n.slice(7); return CAT[n] || n; }
 				if (n.startsWith('DEF-')) { n = n.slice(4).replace(/[._]?0*(\d+)$/, '$1'); n = n[0].toUpperCase() + n.slice(1); }
 				return n; };
 			model.traverse(o => { if (o.isBone) { const n = name(o.name); if (!B[n]) B[n] = o; } });

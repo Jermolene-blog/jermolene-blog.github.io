@@ -506,7 +506,7 @@ function useBear(gltf,quiet){try{const nb=new GlbBear(gltf);bearRoot.remove(bear
 const gltfLoader=()=>new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 // The animal: the bear, or one of the others chosen on the start screen (the same choice as in the other bear games)
 // (parsed afresh each time, as GlbBear takes the model and trims its clips)
-const LEN_K={alligator:1.5,elephant:1.4};let animal='bear',animalReq=0;
+const LEN_K={alligator:1.5,elephant:1.4,cat:0.8};let animal='bear',animalReq=0;
 const parseBear=()=>new Promise((ok,no)=>{const bin=Uint8Array.from(atob(window.BOWLING_BEAR_GLB),c=>c.charCodeAt(0));gltfLoader().parse(bin.buffer,'',ok,no)});
 function chooseAnimal(id){const req=++animalReq,info=AnimalKit.info(id);AnimalKit.chosen=info.id;
   document.querySelectorAll('#animals button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===info.id));

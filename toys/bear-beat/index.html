@@ -391,12 +391,12 @@ function buildBearButtons() {
 const clips = new Map(), stats = new Map();
 
 /* The dancers can be another animal (AnimalKit, the same choice as in the other bear games). The animals have an
-   idle and gaits on the spot (a walk; the tiger a trot and gallop, the elephant a run) but
+   idle and gaits on the spot (a walk; the tiger a trot and gallop, the elephant and cat a run) but
    none of the bear's bones, so the routines' clips are mapped onto them (the bear's gaits to the nearest of theirs,
    everything else to the idle, or for one without an idle its walk held still) and the bone
    overlay gives way to whole-body moves: the routine's hip sway and hop, a bounce and a roll on the beat, and
    rearing up for the routines danced on the hind legs. */
-const LEN_K = { alligator: 1.5, elephant: 1.4 }, GAIT = /^(Walk|WalkSlow|Trot|Run|RunR|Loco_Run|Sprint|Sneak)/;
+const LEN_K = { alligator: 1.5, elephant: 1.4, cat: 0.8 }, GAIT = /^(Walk|WalkSlow|Trot|Run|RunR|Loco_Run|Sprint|Sneak)/;
 let animal = window.AnimalKit ? AnimalKit.chosen : 'bear', animalProto = null;
 const protos = {};
 function loadAnimalProto(id) {
