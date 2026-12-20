@@ -1,0 +1,10 @@
+Models in this folder, slimmed for the web by toys-src/animals/tools/build.mjs:
+
+ALLIGATOR - Realistic 3D Model (DEMO FREE)     https://sketchfab.com/3d-models/alligator-realistic-3d-model-demo-free-80af5463728149baba78b12f70f6ff5c
+HONEY BADGER - Realistic 3D Model (DEMO FREE)  https://sketchfab.com/3d-models/honey-badger-realistic-3d-model-demo-free-493479902bdd4285a6342b3bde5ab75e
+LIONESS - Realistic 3D Model (DEMO FREE)       https://sketchfab.com/3d-models/lioness-realistic-3d-model-demo-free-51e60bf5fe37445e91093b4b00a5b0aa
+RABBIT - Realistic 3D Model (DEMO FREE)        https://sketchfab.com/3d-models/rabbit-realistic-3d-model-demo-free-d70284ea0d7644988bdcd327c3ffb59a
+WOLF - Realistic 3D Model (DEMO FREE)          https://sketchfab.com/3d-models/wolf-realistic-3d-model-demo-free-8840b859a566485c874a27b1731e1db8
+
+All by WildMesh 3D (https://sketchfab.com/WildMesh_3D), licensed under CC BY-NC 4.0
+(http://creativecommons.org/licenses/by-nc/4.0/): the author must be credited, and no commercial use.

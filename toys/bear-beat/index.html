@@ -17,6 +17,8 @@
 <meta name="theme-color" content="#0d0a13">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="../pwa.js" defer></script>
+<!-- the other animals the dancers can be (WildMesh 3D, CC BY-NC 4.0), loaded when chosen; see kit.js -->
+<script src="../../games/animals/kit.js"></script>
 <title>Bear Beat</title>
 <meta name="description" content="Animated bears dance on a light-up disco floor to the beat of whatever they hear: the microphone, a song file, a built-in groove or tapped tempo. Ten routines from the Moonwalk to the Macarena, for one to four bears">
 <meta name="toy-tagline" content="Bears dance on a disco floor to the beat of whatever they hear">
@@ -101,6 +103,8 @@ button:focus-visible, input:focus-visible, label:focus-within { outline: 2px sol
 .bears .lbl { margin-right: 4px; }
 .bears button { display: grid; justify-items: center; gap: 3px; min-width: 38px; padding: 5px 7px; border-radius: 8px; border: 1px solid var(--line); font-family: var(--f-mono); font-size: 13px; font-weight: 500; }
 .bears button:hover { background: var(--hover); }
+.bears select { margin-left: 6px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: inherit; font-family: var(--f-mono); font-size: 13px; }
+.bears select option { color: #111; }
 .bears button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: rgba(255, 194, 75, 0.1); }
 .bears .sw { display: flex; gap: 2px; }
 .bears .sw i { width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); }
@@ -214,6 +218,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const $ = id => document.getElementById(id);
 const UP = new THREE.Vector3(0, 1, 0);
@@ -346,7 +351,7 @@ function makePokes(limits, { decay = 2.9, freq = 5.5, push = 25, dur = 2.4 } = {
       for (let k = 0; k < n; k++) out[k] = limits[k] * Math.tanh(out[k] / limits[k]); return out; } };
 }
 function makeBear(i) {
-  const look = LOOKS[i], m = SkeletonUtils.clone(model), root = new THREE.Group(), Bb = {};
+  const A = animal !== 'bear' && animalProto, look = LOOKS[i], m = SkeletonUtils.clone(A ? A.wrap : model), root = new THREE.Group(), Bb = {};
   root.add(m); scene.add(root);
   m.traverse(o => {
     if (o.isBone) Bb[o.name] = o;
@@ -356,19 +361,19 @@ function makeBear(i) {
   const bear = { i, look, root, model: m, B: Bb, mixer: new THREE.AnimationMixer(m), layers: [], rest: [], scale: look.scale, amp: look.amp, offset: new THREE.Vector3(), mirror: false,
     pokes: makePokes([0.4, 0.4, 0.9, 0.18, 0.12]), lastPoke: -1,
     arms: lIsRight ? { R: F(Bb, 'L'), L: F(Bb, 'R') } : { R: F(Bb, 'R'), L: F(Bb, 'L') },
-    legs: lIsRight ? { R: H(Bb, 'L'), L: H(Bb, 'R') } : { R: H(Bb, 'R'), L: H(Bb, 'L') } };
+    legs: lIsRight ? { R: H(Bb, 'L'), L: H(Bb, 'R') } : { R: H(Bb, 'R'), L: H(Bb, 'L') }, animal: A || null, hindW: 0 };
   m.traverse(o => { if (o.isBone) bear.rest.push([o, o.quaternion.clone(), o.position.clone()]); });
-  if (state.inst) for (const L of bears[0]?.layers || []) pushLayer(bear, bear.mixer.clipAction(L.action.getClip()), L.inst, 0.01);
+  if (state.inst) for (const L of bears[0]?.layers || []) pushLayer(bear, actFor(bear, L.clip), L.inst, 0.01, L.clip);
   return bear;
 }
-function setBearCount(n) {
+function setBearCount(n) { placeBears(n); resetView(); }
+function placeBears(n) {
   bearCount = n;
   bears.forEach((b, i) => {
     b.root.visible = i < n;
     if (i < n) { const [x, z] = SLOTS[n - 1][i]; b.offset.copy(r0).multiplyScalar(x).addScaledVector(f0, z); b.mirror = x < -0.01; }
   });
   for (const el of $('bearBtns').querySelectorAll('button')) el.setAttribute('aria-pressed', +el.dataset.n === n);
-  resetView();
 }
 function buildBearButtons() {
   const g = $('bearBtns');
@@ -377,8 +382,60 @@ function buildBearButtons() {
     b.innerHTML = `<span>${n}</span><span class="sw">${LOOKS.slice(0, n).map(l => `<i style="background:${l.swatch}"></i>`).join('')}</span>`;
     b.onclick = () => setBearCount(n); g.appendChild(b);
   }
+  if (window.AnimalKit) {
+    const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Animal'); sel.id = 'animalSel';
+    for (const a of AnimalKit.ANIMALS) { const o = document.createElement('option'); o.value = a.id; o.textContent = a.name; sel.appendChild(o); }
+    sel.value = animal; sel.onchange = () => setAnimal(sel.value); g.appendChild(sel);
+  }
 }
 const clips = new Map(), stats = new Map();
+
+/* The dancers can be another animal (AnimalKit, the same choice as in the other bear games). The animals have only
+   an idle (the wolf a howl) and a walk on the spot, and none of the bear's bones, so the routines' clips are mapped
+   onto them (the gaits to the walk, everything else to the idle, or for the wolf its walk held still) and the bone
+   overlay gives way to whole-body moves: the routine's hip sway and hop, a bounce and a roll on the beat, and
+   rearing up for the routines danced on the hind legs. */
+const LEN_K = { alligator: 1.5 }, GAIT = /^(Walk|WalkSlow|Trot|Run|RunR|Loco_Run|Sprint|Sneak)/;
+let animal = window.AnimalKit ? AnimalKit.chosen : 'bear', animalProto = null;
+const protos = {};
+function loadAnimalProto(id) {
+  return protos[id] || (protos[id] = AnimalKit.load(id, '../../games/animals/').then(buf => new Promise((ok, bad) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(buf, '', ok, bad))).then(gltf => {
+    const m = gltf.scene, wrap = new THREE.Group(); wrap.add(m);
+    m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; const mt = o.material; mt.envMapIntensity = 0.4; mt.roughness = Math.max(0.75, mt.roughness ?? 0.8); mt.metalness = 0; } });
+    m.updateMatrixWorld(true);
+    // facing the bear's way at heading 0 (fwd0), scaled to the bear's 2.1 m, centred, feet on the floor
+    const R = AnimalKit.rig(m), f = R.head.getWorldPosition(new THREE.Vector3()).sub(R.back.getWorldPosition(new THREE.Vector3()));
+    wrap.rotation.y = Math.atan2(fwd0.x, fwd0.z) - Math.atan2(f.x, f.z); wrap.updateMatrixWorld(true);
+    let box = new THREE.Box3().setFromObject(m, true), size = box.getSize(new THREE.Vector3());
+    wrap.scale.setScalar(2.1 * (LEN_K[id] || 1) / Math.max(size.x, size.z)); wrap.updateMatrixWorld(true);
+    box = new THREE.Box3().setFromObject(m, true); const c = box.getCenter(new THREE.Vector3());
+    wrap.position.x -= c.x; wrap.position.z -= c.z; wrap.position.y -= box.min.y; wrap.updateMatrixWorld(true);
+    box.setFromObject(m, true); size = box.getSize(new THREE.Vector3());
+    const cl = new Map(gltf.animations.map(c => [c.name, c]));
+    return { id, wrap, clips: cl, idle: cl.get('Idle') || cl.get('Breathing') || null, walk: cl.get('Walk'), height: size.y, len: Math.max(size.x, size.z) };
+  }));
+}
+// the action on this bear's mixer for one of the bear's clips
+function actFor(bear, clip) {
+  const A = bear.animal;
+  return bear.mixer.clipAction(!A ? clip : GAIT.test(clip.name) || !A.idle ? A.walk : A.idle);
+}
+async function setAnimal(id) {
+  AnimalKit.chosen = id;
+  let proto = null;
+  if (id !== 'bear') try { proto = await loadAnimalProto(id); } catch (e) { console.error(e); id = 'bear'; }
+  animal = id; animalProto = proto; if ($('animalSel')) $('animalSel').value = id;
+  const carry = (bears[0]?.layers || []).map(L => [L.clip, L.inst]);
+  for (const b of bears.splice(0)) scene.remove(b.root);
+  for (let i = 0; i < LOOKS.length; i++) bears.push(makeBear(i));
+  for (const b of bears) for (const [clip, inst] of carry) pushLayer(b, actFor(b, clip), inst, 0.01, clip);
+  placeBears(bearCount); paintCredit();
+}
+function paintCredit() {
+  const el = $('credit'); if (!el.dataset.bear) el.dataset.bear = el.innerHTML;
+  const a = window.AnimalKit && AnimalKit.info(animal);
+  el.innerHTML = !a || a.id === 'bear' ? el.dataset.bear : `${a.name}: <a href="${a.url}" target="_blank" rel="noopener">${a.credit.replace(/ by WildMesh 3D$/, '')}</a> by <a href="https://sketchfab.com/WildMesh_3D" target="_blank" rel="noopener">WildMesh 3D</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">${a.licence}</a>, with its moves faked in code.`;
+}
 let fwd0 = new THREE.Vector3(0, 0, 1);
 let strideWalk = 1.5; // metres per Walk cycle, measured
 
@@ -478,6 +535,19 @@ function safeLower(x, y, z, sgn) { // a forearm flung far outward drags the armp
 }
 const FLING = { head: 1.3, spine: 1.5, side: 1.4, hop: 1.8 };   // everything a bit bigger than life
 const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion();
+// An animal's dance without the bear's bones: a bounce on the beat, a roll over two, and rearing up (about the hips)
+// while the routine is on its hind legs
+const amQ = new THREE.Quaternion(), amR = new THREE.Quaternion(), amY = new THREE.Quaternion(), amP = new THREE.Vector3(), amV = new THREE.Vector3();
+function animalMoves(bear, beat, w, dt) {
+  const A = bear.animal, k = w * bear.amp;
+  bear.hindW += ((state.posture === 'hind' ? 1 : 0) - bear.hindW) * (1 - Math.exp(-dt / 0.25));
+  bear.root.position.addScaledVector(UP, Math.abs(Math.sin(Math.PI * beat)) * 0.07 * A.height * k * bear.scale);
+  amY.copy(bear.root.quaternion);
+  amQ.setFromAxisAngle(r0, 0.7 * bear.hindW).multiply(amR.setFromAxisAngle(f0, Math.sin(Math.PI * beat / 2) * 0.12 * k * (bear.mirror ? -1 : 1)));
+  bear.root.quaternion.multiply(amQ);
+  amP.copy(f0).multiplyScalar(-0.3 * A.len); amV.copy(amP).applyQuaternion(amQ);
+  bear.root.position.add(amP.sub(amV).multiplyScalar(bear.scale).applyQuaternion(amY));
+}
 function applyOverlay(bear, S, w) {
   if (w < 0.002) return;
   const { B, arms, legs } = bear, amp = bear.amp;
@@ -1017,12 +1087,12 @@ function startInst(tpl, start, dance) {
   return inst;
 }
 // Base-clip layers blend by hand: the newest ramps to full weight, the older ones share what is left.
-function pushLayer(bear, a, inst, fade) {
+function pushLayer(bear, a, inst, fade, clip = a.getClip()) {
   const layers = bear.layers, top = layers[layers.length - 1];
-  if (top && top.action === a) { top.inst = inst; return; }
+  if (top && top.action === a) { top.inst = inst; top.clip = clip; return; }
   const i = layers.findIndex(l => l.action === a), w = i >= 0 ? layers.splice(i, 1)[0].w : 0;
   if (i < 0) { a.enabled = true; a.setEffectiveTimeScale(0); a.setLoop(THREE.LoopRepeat, Infinity); a.setEffectiveWeight(0); a.play(); }
-  layers.push({ action: a, inst, w, fade });
+  layers.push({ action: a, inst, w, fade, clip });
 }
 function blendLayers(bear, dt) {
   const layers = bear.layers, top = layers[layers.length - 1]; if (!top) return;
@@ -1032,7 +1102,7 @@ function blendLayers(bear, dt) {
   for (let i = layers.length - 2; i >= 0; i--) { const L = layers[i]; L.w *= k; if (L.w < 0.002) { L.action.stop(); layers.splice(i, 1); } }
   for (const L of layers) L.action.setEffectiveWeight(L.w);
 }
-function setBase(inst) { for (const b of bears) pushLayer(b, b.mixer.clipAction(clips.get(inst.tpl.clip)), inst, Math.min(0.22, clock.period * 0.45)); }
+function setBase(inst) { const clip = clips.get(inst.tpl.clip); for (const b of bears) pushLayer(b, actFor(b, clip), inst, Math.min(0.22, clock.period * 0.45), clip); }
 function clipTime(inst, beat) {
   const m = inst.tpl.map, dur = clips.get(inst.tpl.clip).duration, sb = beat - inst.start;
   if (m.cycle) return frac(beat / inst.n) * dur;
@@ -1236,7 +1306,9 @@ $('resetView').onclick = resetView;
   lIsRight = side('RigLFLeg1_015') > 0;
   mixer.stopAllAction();
   r0.copy(frame.r); f0.copy(frame.f);
+  if (animal !== 'bear') try { animalProto = await loadAnimalProto(animal); } catch (e) { console.error(e); animal = 'bear'; }
   for (let i = 0; i < LOOKS.length; i++) bears.push(makeBear(i));
+  paintCredit();
   buildDanceList(); showDance(state.dance); buildBearButtons(); setBearCount(1);
   resetView();
   $('loader').classList.add('gone'); setTimeout(() => $('loader').hidden = true, 600);
@@ -1298,13 +1370,16 @@ function loop() {
   } else {
     if (!state.idle) { state.idle = true; state.inst = null; idleT = 0;
       const clip = clips.get(state.posture === 'hind' ? 'StandHind_Breathing_01' : 'Stand_Breathing_01');
-      for (const b of bears) pushLayer(b, b.mixer.clipAction(clip), null, 0.4); }
+      for (const b of bears) pushLayer(b, actFor(b, clip), null, 0.4, clip); }
     idleT += dt; setFrame(state.heading);
   }
   // base clip times
   for (const bear of bears) {
     blendLayers(bear, dt);
-    for (const L of bear.layers) L.action.time = L.inst ? clipTime(L.inst, beat) : frac(idleT / L.action.getClip().duration) * L.action.getClip().duration;
+    for (const L of bear.layers) { const d = L.action.getClip().duration;
+      // an animal's clip runs in step with the bear's it stands for; the wolf stands still in its walk
+      L.action.time = bear.animal && !bear.animal.idle && !GAIT.test(L.clip.name) ? 0.3 * d
+        : L.inst ? clipTime(L.inst, beat) / L.clip.duration * d : frac(idleT / d) * d; }
     // undo last frame's overlay: the mixer only writes bones whose sampled value changed, so restore the
     // pre-overlay pose it last produced, then let it update, then snapshot again before overlaying
     for (const [bone, q, p] of bear.rest) { bone.quaternion.copy(q); bone.position.copy(p); }
@@ -1326,7 +1401,8 @@ function loop() {
       if (g > 1e-5) bear.root.quaternion.premultiply(pkQ.setFromAxisAngle(pkA.set(P[0] / g, 0, P[1] / g), g));
       bear.root.position.y += P[4]; bear.root.scale.set(bear.scale * (1 + P[3] * 0.5), bear.scale * (1 - P[3]), bear.scale * (1 + P[3] * 0.5));
     }
-    bear.root.updateMatrixWorld(true); applyOverlay(bear, S, ow);
+    if (bear.animal) animalMoves(bear, beat, ow, dt);
+    bear.root.updateMatrixWorld(true); if (!bear.animal) applyOverlay(bear, S, ow);
   }
   // floor, lights, HUD
   const live = clock.active || fz != null;
