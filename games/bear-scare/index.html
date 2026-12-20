@@ -461,10 +461,11 @@ class GlbBear{
     const find=re=>Object.values(a).find(x=>re.test(x.getClip().name));
     this.gaits=['Walk','Trot','Run'].filter(n=>a[n]&&nat[n]>.05).map(n=>a[n]);
     // the other animals walk on the spot: their speed is measured from how far their feet sweep
-    if(!this.gaits.length){const w=find(/walk|run/i)||Object.values(a)[0];if(w){this.gaits=[w];nat[w.getClip().name]=AnimalKit.walkSpeed(THREE,model,w.getClip())*model.getWorldScale(new V3()).x||SPEED}}
-    // without an idle (the wolf) it stands still in its walk, paused
+    if(!this.gaits.length){const k=model.getWorldScale(new V3()).x,gs=AnimalKit.gaitSpeeds(THREE,model,gltf.animations);for(const[n,v]of gs)nat[n]=v*k||SPEED;this.gaits=gs.map(([n])=>a[n]);
+      if(!this.gaits.length){const w=find(/walk|run/i)||Object.values(a)[0];if(w){this.gaits=[w];nat[w.getClip().name]=SPEED}}}
+    // without an idle it would stand still in its walk, paused
     this.idle=a.Stand_Breathing_01||a.Stand_Idle_01||find(/idle|stand|breath/i)||this.gaits[0];this.idleTs=this.idle===this.gaits[0]?0:1;
-    this.jumpA=a.CanonBall||find(/jump|scare|fear/i);this.happyA=find(/howl/i);
+    this.jumpA=a.CanonBall||find(/jump|scare|fear/i);this.happyA=find(AnimalKit.CHEER); // a roar or a raised trunk
     // head turns ride on top of the clip: the bones are put back to what the mixer last wrote before it runs again,
     // since the mixer skips writing a value that hasn't changed (Bear Beat's hard-won gotcha)
     this.turn=[[rig.necks[0],.3],[rig.necks[1],.3],[rig.head,.4]].filter(x=>x[0]);this.saved=this.turn.map(([b])=>b.quaternion.clone());
@@ -505,7 +506,7 @@ function useBear(gltf,quiet){try{const nb=new GlbBear(gltf);bearRoot.remove(bear
 const gltfLoader=()=>new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 // The animal: the bear, or one of the others chosen on the start screen (the same choice as in the other bear games)
 // (parsed afresh each time, as GlbBear takes the model and trims its clips)
-const LEN_K={alligator:1.5};let animal='bear',animalReq=0;
+const LEN_K={alligator:1.5,elephant:1.4};let animal='bear',animalReq=0;
 const parseBear=()=>new Promise((ok,no)=>{const bin=Uint8Array.from(atob(window.BOWLING_BEAR_GLB),c=>c.charCodeAt(0));gltfLoader().parse(bin.buffer,'',ok,no)});
 function chooseAnimal(id){const req=++animalReq,info=AnimalKit.info(id);AnimalKit.chosen=info.id;
   document.querySelectorAll('#animals button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===info.id));

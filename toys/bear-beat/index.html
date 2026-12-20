@@ -390,12 +390,13 @@ function buildBearButtons() {
 }
 const clips = new Map(), stats = new Map();
 
-/* The dancers can be another animal (AnimalKit, the same choice as in the other bear games). The animals have only
-   an idle (the wolf a howl) and a walk on the spot, and none of the bear's bones, so the routines' clips are mapped
-   onto them (the gaits to the walk, everything else to the idle, or for the wolf its walk held still) and the bone
+/* The dancers can be another animal (AnimalKit, the same choice as in the other bear games). The animals have an
+   idle and gaits on the spot (a walk; the tiger a trot and gallop, the elephant a run) but
+   none of the bear's bones, so the routines' clips are mapped onto them (the bear's gaits to the nearest of theirs,
+   everything else to the idle, or for one without an idle its walk held still) and the bone
    overlay gives way to whole-body moves: the routine's hip sway and hop, a bounce and a roll on the beat, and
    rearing up for the routines danced on the hind legs. */
-const LEN_K = { alligator: 1.5 }, GAIT = /^(Walk|WalkSlow|Trot|Run|RunR|Loco_Run|Sprint|Sneak)/;
+const LEN_K = { alligator: 1.5, elephant: 1.4 }, GAIT = /^(Walk|WalkSlow|Trot|Run|RunR|Loco_Run|Sprint|Sneak)/;
 let animal = window.AnimalKit ? AnimalKit.chosen : 'bear', animalProto = null;
 const protos = {};
 function loadAnimalProto(id) {
@@ -418,7 +419,9 @@ function loadAnimalProto(id) {
 // the action on this bear's mixer for one of the bear's clips
 function actFor(bear, clip) {
   const A = bear.animal;
-  return bear.mixer.clipAction(!A ? clip : GAIT.test(clip.name) || !A.idle ? A.walk : A.idle);
+  if (!A) return bear.mixer.clipAction(clip);
+  const n = clip.name, c = A.clips, fast = c.get('Gallop') || c.get('Run') || c.get('Trot');
+  return bear.mixer.clipAction(/^(Walk|WalkSlow|Sneak)/.test(n) ? A.walk : /^Trot/.test(n) ? c.get('Trot') || A.walk : GAIT.test(n) ? fast || A.walk : A.idle || A.walk);
 }
 async function setAnimal(id) {
   AnimalKit.chosen = id;
@@ -434,7 +437,7 @@ async function setAnimal(id) {
 function paintCredit() {
   const el = $('credit'); if (!el.dataset.bear) el.dataset.bear = el.innerHTML;
   const a = window.AnimalKit && AnimalKit.info(animal);
-  el.innerHTML = !a || a.id === 'bear' ? el.dataset.bear : `${a.name}: <a href="${a.url}" target="_blank" rel="noopener">${a.credit.replace(/ by WildMesh 3D$/, '')}</a> by <a href="https://sketchfab.com/WildMesh_3D" target="_blank" rel="noopener">WildMesh 3D</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">${a.licence}</a>, with its moves faked in code.`;
+  el.innerHTML = !a || a.id === 'bear' ? el.dataset.bear : `${a.name}: <a href="${a.url}" target="_blank" rel="noopener">“${a.title}”</a> by <a href="${a.authorUrl}" target="_blank" rel="noopener">${a.author}</a>, <a href="${AnimalKit.licenceUrl(a)}" target="_blank" rel="noopener">${a.licence}</a>, with its moves faked in code.`;
 }
 let fwd0 = new THREE.Vector3(0, 0, 1);
 let strideWalk = 1.5; // metres per Walk cycle, measured
@@ -1377,7 +1380,7 @@ function loop() {
   for (const bear of bears) {
     blendLayers(bear, dt);
     for (const L of bear.layers) { const d = L.action.getClip().duration;
-      // an animal's clip runs in step with the bear's it stands for; the wolf stands still in its walk
+      // an animal's clip runs in step with the bear's it stands for; one without an idle stands still in its walk
       L.action.time = bear.animal && !bear.animal.idle && !GAIT.test(L.clip.name) ? 0.3 * d
         : L.inst ? clipTime(L.inst, beat) / L.clip.duration * d : frac(idleT / d) * d; }
     // undo last frame's overlay: the mixer only writes bones whose sampled value changed, so restore the
