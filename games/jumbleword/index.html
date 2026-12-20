@@ -85,6 +85,8 @@ h1 { font-family: var(--display); font-weight: 400; font-size: 30px; line-height
   font: 800 calc(var(--b) * .46) / 1 var(--body); text-transform: uppercase; }
 .ball.used { opacity: .22; transform: scale(.86); filter: saturate(.4); }
 .ball:not(.used):active { transform: scale(.92); }
+/* Taps are handled on release (onTap), so a press that slides must not turn into a pan */
+.ball, #enter, #clear, #shuffle { touch-action: none; }
 /* Letters flying home to the card are copies in a fixed layer; the real ones wait unseen until they land */
 .flight { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
 .flight span { position: absolute; display: grid; place-items: center; border-radius: 50%; font-weight: 800; line-height: 1; text-transform: uppercase; will-change: transform; }
@@ -450,6 +452,15 @@ function makeBall(ch, ci) {
   b.innerHTML = `<span>${ch}</span>`;
   return b;
 }
+// A tap counts when the finger or button lifts, wherever it has slid to: a click is lost if the press drifts
+// into a pan or ends on the next segment. Keyboard presses arrive as clicks with no detail and still count.
+function onTap(el, fn) {
+  let id = null;
+  el.addEventListener('pointerdown', e => { if (e.button || el.disabled) return; id = e.pointerId; try { el.setPointerCapture(id); } catch {} });
+  el.addEventListener('pointerup', e => { if (e.pointerId !== id) return; id = null; if (!el.disabled) fn(); });
+  el.addEventListener('pointercancel', () => { id = null; });
+  el.addEventListener('click', e => { if (!e.detail) fn(); });
+}
 const rackBalls = () => [...document.querySelectorAll('#rack .ball')];
 const animate = (el, frames, opts) => el.animate(frames, { ...opts, duration: reduce ? 1 : opts.duration, delay: reduce ? 0 : opts.delay || 0 }).finished;
 
@@ -495,7 +506,7 @@ function buildRack() {
     slot.style.setProperty('--x', x + '%'); slot.style.setProperty('--y', y + '%');
     const b = makeBall(L.ch, L.ci); b.dataset.li = li; b.id = 'ball' + pos;
     b.setAttribute('aria-label', 'Letter ' + L.ch.toUpperCase());
-    b.addEventListener('click', () => pick(li));
+    onTap(b, () => pick(li));
     slot.appendChild(b); rack.appendChild(slot);
   });
   syncRack();
@@ -559,7 +570,7 @@ function clearSel() { if (S.sel.length) sfx.clear(); S.sel = []; renderTray(); s
 function renderTray() {
   const t = $('tray'); t.innerHTML = '';
   S.sel.forEach(li => { const L = S.letters[li], b = makeBall(L.ch, L.ci); b.setAttribute('aria-label', 'Remove ' + L.ch.toUpperCase());
-    b.addEventListener('click', () => { S.sel = S.sel.filter(x => x !== li); sfx.unpick(); renderTray(); syncRack(); setControls(); }); t.appendChild(b); });
+    onTap(b, () => { S.sel = S.sel.filter(x => x !== li); sfx.unpick(); renderTray(); syncRack(); setControls(); }); t.appendChild(b); });
 }
 function say(text, kind) { const m = $('msg'); m.textContent = text; m.className = 'msg' + (kind ? ' ' + kind : ''); }
 function bad(text, sound = 'bad') { say(text); sfx[sound](); const t = $('tray'); t.classList.remove('bad'); void t.offsetWidth; t.classList.add('bad'); }
@@ -894,7 +905,7 @@ $('play').onclick = () => { store.set('jumbleword-n', nChoice); intro.close(); n
 $('resume').onclick = () => intro.close();
 intro.addEventListener('cancel', e => { if (!S) e.preventDefault(); });
 
-$('enter').onclick = submit; $('clear').onclick = clearSel; $('shuffle').onclick = reshuffle;
+onTap($('enter'), submit); onTap($('clear'), clearSel); onTap($('shuffle'), reshuffle);
 $('newgame').onclick = openIntro;
 $('sound').onclick = () => setMuted(!muted);
 setMuted(muted);
