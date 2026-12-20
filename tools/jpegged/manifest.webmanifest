@@ -1,14 +1,14 @@
 {
-	"name": "QR Codulator",
-	"short_name": "QR Codulator",
-	"description": "Make QR codes for links, text, Wi-Fi, contacts, email, phone calls, texts, WhatsApp, places, calendar events and bank transfers; style them, add a logo, check they still scan and save them as PNG, JPEG, WebP, SVG, PDF or EPS",
-	"id": "/tools/qr-codulator/",
-	"start_url": "/tools/qr-codulator/",
-	"scope": "/tools/qr-codulator/",
+	"name": "Jpegulator",
+	"short_name": "Jpegulator",
+	"description": "Turn PNG, WebP, TIFF and other images into JPEGs, cropped and resized alike, one at a time or a whole folder into a ZIP",
+	"id": "/tools/jpegged/",
+	"start_url": "/tools/jpegged/",
+	"scope": "/tools/jpegged/",
 	"display": "standalone",
 	"orientation": "any",
-	"theme_color": "#f2ede3",
-	"background_color": "#f2ede3",
+	"theme_color": "#efece4",
+	"background_color": "#efece4",
 	"icons": [
 		{
 			"src": "icon-192.png",
