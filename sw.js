@@ -30,7 +30,7 @@ responses can still be stored.
 "use strict";
 
 self.PRECACHE = {
-	"version": "4eafad3fbd582d56",
+	"version": "d076dcc99884a9de",
 	"urls": [
 		"/games/",
 		"/toys/",
