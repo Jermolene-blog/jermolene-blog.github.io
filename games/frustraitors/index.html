@@ -107,6 +107,23 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 @keyframes vin{from{opacity:0;transform:translateY(14px) scale(.9)}}
 .timer{font:900 110px/1 var(--f-display);color:var(--gold2);letter-spacing:4px;text-shadow:0 0 30px #d9a94a55}
 .gallery{display:flex;gap:22px}
+/* a phone's copy of the big screen */
+.pad .mirror{margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;min-height:0;overflow:hidden}
+.pad .mirror .k{font:700 12px var(--f-display);letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
+.pad .mirror .h{font:700 30px/1.1 var(--f-display);color:var(--cream);text-wrap:balance;margin:0}
+.pad .mirror .h.mid{font-size:24px} .pad .mirror .h.red{color:var(--blood)} .pad .mirror .h.gold{color:var(--gold2)}
+.pad .mirror p{margin:0;font:400 16px/1.35 var(--f-body);color:var(--cream);text-wrap:balance} .pad .mirror p.small{font-size:13px;color:var(--dim)}
+.pad .mirror .qtext{font:600 18px/1.25 var(--f-body)} .pad .mirror .qopts{grid-template-columns:1fr;gap:6px}
+.pad .mirror .qopt{font-size:15px;padding:8px 12px;gap:10px} .pad .mirror .qopt i{font-size:15px;width:18px}
+.pad .mirror .bars{width:100%;gap:6px} .pad .mirror .bar{grid-template-columns:76px 1fr 24px;gap:8px;font-size:14px}
+.pad .mirror .bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pad .mirror .bar .fill{height:16px} .pad .mirror .bar .n{font-size:16px}
+.pad .mirror .votes{gap:6px} .pad .mirror .vote{font-size:13px;padding:4px 10px;gap:6px} .pad .mirror .vote .dot{width:10px;height:10px}
+.pad .mirror .timer{font-size:64px}
+.pad .mirror .gallery{gap:6px} .pad .mirror .gallery span{font-size:34px;width:56px;height:56px;border-radius:12px}
+.pad .mirror .field{flex:none} .pad .mirror .field.tall{width:400px;height:1050px;zoom:.42} .pad .mirror .field span{font-size:58px}
+.pad .mirror .endgrid{gap:6px} .pad .mirror .endgrid span{font-size:14px;padding:4px 10px} .pad .mirror .endgrid em{font-size:11px}
+.pad .mirror .reveal,.pad .mirror .vote{animation:none}
+.pad .msg.mnote{margin:0;gap:4px} .pad .msg.mnote h2{font-size:26px} .pad .msg.mnote p{font-size:15px}
 .gallery span,.syms button{font-size:84px;line-height:1;width:130px;height:130px;display:grid;place-items:center;border-radius:20px;background:#ffffff10;box-shadow:inset 0 0 0 2px #d9a94a66}
 .gallery span{animation:vin .4s ease-out backwards}
 .field{position:relative;width:1050px;height:400px}
@@ -755,7 +772,7 @@ const hostLAN=()=>MODE==='host'&&net.rtc;
 
 /* ============ host state ============ */
 const H={
-  phase:'lobby',players:[],day:0,pot:0,k:0,asking:null,stage:{k:'lobby'},victim:null,saved:false,usedDares:new Set(),usedWhispers:new Set(),
+  phase:'lobby',players:[],mirror:{html:'',cls:''},mirrorKey:'',day:0,pot:0,k:0,asking:null,stage:{k:'lobby'},victim:null,saved:false,usedDares:new Set(),usedWhispers:new Set(),
   settings:Object.assign({traitors:0,talk:180,bots:true,sound:true},store.get('fr.settings',{})),skip:false,waiting:false,banner:null
 };
 const P=id=>H.players.find(p=>p.id===id);
@@ -790,11 +807,14 @@ function secretOf(p){
 function send(p){net.send(p.id,{...p.view,name:p.name,seat:p.seat,pot:H.phase==='lobby'?null:H.pot,secret:secretOf(p),mine:p.resp})}
 function show(p,v){p.view=v;send(p)}
 function lobbyView(){return {s:'msg',h:'You’re in',p:'Wait for everyone to arrive. Keep your phone to yourself from now on.'}}
-function watchView(p){
-  if(!p.alive)return {s:'msg',h:p.fate==='murdered'?'You were murdered':'You were banished',p:'You’re out of the game, but stay and watch, and no hints! You can still hold the seal to see your secret.'};
-  return {s:'msg',h:'Eyes on the big screen',p:''};
+/* Round the table the iPad may be at the far end, so a phone that isn't being asked anything shows its own copy of
+   the big screen (H.mirror, kept up to date by renderStage). Nothing secret is ever on the big screen. */
+function watchView(p,note){
+  if(!note&&!p.alive)note={h:p.fate==='murdered'?'You were murdered':'You were banished',p:'You’re out of the game, but stay and watch, and no hints!'};
+  const st=H.stage;
+  return {s:'mirror',...H.mirror,note:note||null,endsIn:st.k==='talk'?Math.max(0,st.ends-Clock.v)/SPEED:null,paused:Clock.paused};
 }
-function watchAll(text){H.asking=null;H.players.forEach(p=>show(p,text&&p.alive?{s:'msg',...text}:watchView(p)))}
+function watchAll(){H.asking=null;H.players.forEach(p=>show(p,watchView(p)))}
 /* ask some players something: view is an object or a function of the player. Everyone else watches. */
 function ask(list,view){
   H.k++;H.asking=new Set(list.map(p=>p.id));
@@ -951,16 +971,18 @@ async function night(){
 }
 function finale(){
   const w=winner();H.phase='end';H.asking=null;
-  H.players.forEach(p=>show(p,{s:'msg',h:(p.role===w)?'You win!':'You lose',p:w==='F'?`Every traitor has been banished. The faithful share ${MONEY(H.pot)}.`:`The traitors have taken over the castle, and the ${MONEY(H.pot)} prize pot.`}));
-  stage({k:'end',w});SFX.win();renderHost();
+  stage({k:'end',w});
+  H.players.forEach(p=>show(p,watchView(p,{h:(p.role===w)?'You win!':'You lose',p:w==='F'?`Every traitor has been banished. The faithful share ${MONEY(H.pot)}.`:`The traitors have taken over the castle, and the ${MONEY(H.pot)} prize pot.`})));
+  SFX.win();renderHost();
 }
 // the host ends a game before anyone has won: stop the script, then show every role and the pot
 function endEarly(){
   GEN++;Clock.ev.forEach(e=>e.dead=true);Clock.ev=[];Clock.paused=false;H.skip=false;H.waiting=false;Join.ov=false;
   H.phase='end';H.asking=null;
   const ts=names(H.players.filter(p=>p.role==='T').map(p=>p.name)),one=H.players.filter(p=>p.role==='T').length===1;
-  H.players.forEach(p=>show(p,{s:'msg',h:'The game is over',p:p.role==='T'&&p.alive?`The host ended the game, and you got away with it. ${MONEY(H.pot)} was in the pot.`:`The host ended the game. The ${one?'traitor was':'traitors were'} ${ts}.`}));
-  stage({k:'end',w:'E'});SFX.win();renderHost();
+  stage({k:'end',w:'E'});
+  H.players.forEach(p=>show(p,watchView(p,{h:'The game is over',p:p.role==='T'&&p.alive?`The host ended the game, and you got away with it. ${MONEY(H.pot)} was in the pot.`:`The host ended the game. The ${one?'traitor was':'traitors were'} ${ts}.`})));
+  SFX.win();renderHost();
 }
 function endGame(){
   GEN++;Clock.ev.forEach(e=>e.dead=true);Clock.ev=[];Clock.paused=false;
@@ -1041,6 +1063,10 @@ function renderStage(){
         <div class="endgrid">${H.players.map(p=>`<span class="s${p.seat} ${p.role==='T'?'t':''}">${esc(p.name)}<em>${p.role==='T'?'Traitor':'Faithful'}${p.fate?' · '+p.fate:''}</em></span>`).join('')}</div>`;break}
   }
   scene.className=cls;scene.innerHTML=html;
+  // a phone is tall, so the ballroom's stars are turned on their side for it (the same stars, x and y swapped)
+  const phoneHTML=st.k==='ballroom'?`<div class="field tall">${st.pts.map(([x,y])=>`<span style="left:${y}px;top:${x}px">⭐</span>`).join('')}</div>`:html;
+  const m={html:phoneHTML.replace(/ id="[^"]*"/g,''),cls:cls.replace(/\bscene\b/,'').trim()},key=m.cls+'|'+m.html+'|'+Clock.paused;
+  if(key!==H.mirrorKey){H.mirror=m;H.mirrorKey=key;H.players.forEach(p=>{if(p.view&&p.view.s==='mirror')show(p,watchView(p,p.view.note))})}
   syncJoinCard();syncAwayNote();renderBanner();
 }
 function renderBanner(){const b=$('#banner'),on=H.banner&&Clock.v<H.banner.until;b.textContent=on?H.banner.text:'';b.classList.toggle('show',!!on)}
@@ -1101,7 +1127,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.set){let v=b.dataset.val;v=v==='true'?true:v==='false'?false:+v;H.settings[b.dataset.set]=v;store.set('fr.settings',H.settings);renderHost();buildPads();renderStage();return}
   if(b.id==='bStart'){runGame()}
   else if(b.id==='bNext'){H.skip=true}
-  else if(b.id==='bPause'){Clock.paused=!Clock.paused;renderHost()}
+  else if(b.id==='bPause'){Clock.paused=!Clock.paused;renderHost();renderStage()}
   else if(b.id==='bJoin'){Join.ov=!Join.ov;renderStage();renderHost()}
   else if(b.id==='bPractice'){const n=H.players.length;
     if(!n||confirm(`${n===1?'One guest has':n+' guests have'} joined. Leave them and go back to the practice castle?`)){history.replaceState(null,'',location.pathname+location.search);location.reload()}}
@@ -1200,10 +1226,11 @@ class Pad{
     const peeking=el.classList.contains('peeking');
     el.className='pad'+(v.seat!=null?' s'+v.seat:'');
     const top=`<div class="top"><span class="n">${esc(v.name||this.opts.label||'Frustraitors')}</span><span class="pot">${v.pot!=null?MONEY(v.pot):''}</span></div>`;
-    const locked=v.mine!==undefined&&v.mine!==null,lockLine=locked?'<div class="lock">Locked in. Look at the big screen.</div>':'<div class="lock"></div>';
+    const locked=v.mine!==undefined&&v.mine!==null,lockLine=locked?'<div class="lock">Locked in. Waiting for the others…</div>':'<div class="lock"></div>';
     let body='';
     if(v.s==='join'){const nm=this.opts.solo?store.get('fr.name',''):(DEFAULT_NAMES[this.opts.n]||'');body=`<div class="msg"><h2>Frustraitors</h2><p>What’s your name?</p></div><input maxlength="12" value="${esc(nm)}" placeholder="Your name" autocomplete="off" aria-label="Your name"><button type="button" class="go">Enter the castle</button>`}
-    else if(v.s==='msg')body=`<div class="msg"><h2>${esc(v.h||'')}</h2>${v.p?`<p>${v.p}</p>`:''}</div>${v.btn?(locked?'<div class="lock">Thank you. Watch the big screen.</div>':`<button type="button" class="go" data-ready ${v.needPeek&&this.peekK!==v.k?'disabled':''}>${esc(v.btn)}</button>`):''}`;
+    else if(v.s==='mirror')body=`${v.note?`<div class="msg mnote"><h2>${esc(v.note.h)}</h2>${v.note.p?`<p>${v.note.p}</p>`:''}</div>`:''}<div class="mirror ${v.cls||''}">${v.html||''}</div>`;
+    else if(v.s==='msg')body=`<div class="msg"><h2>${esc(v.h||'')}</h2>${v.p?`<p>${v.p}</p>`:''}</div>${v.btn?(locked?'<div class="lock">Thank you. Waiting for the others…</div>':`<button type="button" class="go" data-ready ${v.needPeek&&this.peekK!==v.k?'disabled':''}>${esc(v.btn)}</button>`):''}`;
     else if(v.s==='rtcjoin')body=`<div class="msg"><h2>Frustraitors</h2><p>You’ve found the castle.</p></div><button type="button" class="go" data-rtc>Join the game</button>`;
     else if(v.s==='reply'){el.classList.add('replyv');body=`<img class="rqr" src="${v.qr}" alt="Reply code"><p class="rq">Hold this up to the big screen’s camera</p><button type="button" class="rcopy" data-copy>Copy code as text</button>`}
     else if(v.s==='lost')body=`<div class="msg"><h2>Lost the castle</h2><p>To get back in, with your role and place:</p><ol><li>Ask the host to tap <b>Join code</b></li><li>Scan it with your phone’s camera</li><li>Tap <b>Join the game</b></li></ol></div>`;
@@ -1222,6 +1249,9 @@ class Pad{
     }
     const peek=v.secret?`<div class="peek" data-peek><span class="seal">F</span><span>Press and hold the seal to see your secret</span></div><div class="secret">${this.secretHTML(v.secret)}</div>`:'';
     el.innerHTML=top+`<div class="body">${body}</div>`+peek;
+    // the Round Table clock, run by the phone itself
+    clearInterval(this.clockT);const tm=v.s==='mirror'&&v.endsIn!=null&&el.querySelector('.mirror .timer');
+    if(tm){const end=performance.now()+v.endsIn,tick=()=>{const left=v.paused?v.endsIn:Math.max(0,end-performance.now()),sec=Math.ceil(left*SPEED/1000);tm.textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};tick();if(!v.paused)this.clockT=setInterval(tick,250)}
     if(peeking&&v.secret)el.classList.add('peeking');
   }
 }
