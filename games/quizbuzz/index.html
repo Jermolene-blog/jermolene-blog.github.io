@@ -315,6 +315,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mustard);outlin
 .pad{position:relative}
 .setting.wide{flex-basis:100%;justify-content:center;flex-wrap:wrap}
 .lineup{font:600 14px var(--f-body);color:var(--cream)}
+.setnote{flex-basis:100%;margin:-2px 0 4px;text-align:center;font:500 15px/1.35 var(--f-body);color:var(--cream2);text-wrap:balance}
 /* podium extras */
 .pod .hearts{position:absolute;left:0;right:0;top:-40px;display:flex;justify-content:center;gap:6px;font:400 34px/1 var(--f-display);color:var(--coral);text-shadow:0 3px 0 #0006}
 .pod .hearts i{font-style:normal;transition:color .3s,transform .3s}
@@ -399,6 +400,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mustard);outlin
 .pad .ovl.ice span{font:600 18px var(--f-body)}
 /* toddler phone */
 .pad.toddler .body{position:relative;justify-content:center}
+.pad.toddler .thow{position:absolute;left:14px;right:14px;top:12px;text-align:center;font:500 16px/1.3 var(--f-body);color:var(--cream2);text-wrap:balance}
+.pad.toddler .thow b{display:block;font:400 13px var(--f-label);letter-spacing:3px;text-transform:uppercase;color:var(--mustard);margin-bottom:4px}
+.pad .steps{text-align:left;margin:10px auto 0;padding-left:1.4em;font:500 19px/1.4 var(--f-body);max-width:280px}
+.pad .steps li{margin:6px 0}
 .pad.toddler .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px;justify-items:center;align-content:center}
 .pad.toddler .tgrid.n1,.pad.toddler .tgrid.n2{grid-template-columns:1fr}
 .tgt2{width:142px;height:142px;border-radius:50%;border:0;background:radial-gradient(circle at 36% 30%,#ffffff70 0 16%,#0000 38%),var(--seat);box-shadow:0 10px 0 #0005;font:400 70px/1 var(--f-display);color:#fff;text-shadow:3px 3px 0 #0004;transition:transform .08s,box-shadow .08s,opacity .3s}
@@ -412,7 +417,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mustard);outlin
 .pad.toddler .zz{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:400 40px var(--f-display);color:var(--cream);opacity:.8;animation:wob 2s ease-in-out infinite}
 /* solo phone pages (#pad, #toddler) */
 body.solo{background:var(--teak)}
-.solocell{min-height:100%;display:flex;align-items:center;justify-content:center;padding-block:12px}
+html:has(body.solo){overflow:hidden;overscroll-behavior:none}
+body.solo{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none}
+body.solo,body.solo *{touch-action:none}
+.solocell{box-sizing:border-box;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;padding-block:12px}
 .solocell .padfit{border-radius:22px}
 /* ---------- LAN joining ---------- */
 .jcard.live{padding:14px 16px 12px}
@@ -422,6 +430,11 @@ body.solo{background:var(--teak)}
 .campv{width:100%;height:100%;object-fit:cover}
 .camrow .jproto{font-size:14px;text-align:left}
 .joinov{position:absolute;right:24px;top:16px;z-index:7}
+.awaynote{position:absolute;left:50%;top:92px;transform:translateX(-50%);z-index:8;box-sizing:border-box;max-width:1060px;width:max-content;background:var(--mustard);color:var(--ink);border-radius:22px;padding:14px 26px 16px;font:500 24px/1.3 var(--f-body);text-align:center;box-shadow:0 0 0 4px var(--wood),0 10px 24px #0008;text-wrap:balance}
+.awaynote b{font-weight:800}
+.awaynote .ak{display:block;font:400 30px/1.1 var(--f-display);margin-bottom:4px}
+.awaynote.side{left:24px;transform:none;max-width:980px}
+.hb.alert{background:var(--mustard);color:var(--ink);box-shadow:0 0 0 3px #fff6}
 .joinov .jcard.live{box-sizing:border-box;width:560px;padding:12px 22px 14px}
 .joinov .jcard.live img{width:516px;height:516px;margin:2px auto 8px}
 .camflip{flex:none;margin-left:auto;border:2px solid var(--wood);border-radius:999px;background:none;padding:8px 14px;font:400 11px var(--f-label);letter-spacing:1px;text-transform:uppercase;color:var(--wood)}
@@ -451,6 +464,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     <div class="crt"></div>
     <div class="paused" id="pausedOv" hidden>Paused</div>
     <div class="joinov" id="joinOv" hidden></div>
+    <div class="awaynote" id="awayNote" hidden></div>
   </div></div></div>
   <div class="hostbar" id="hostbar"></div>
   <div class="settings" id="settings"></div>
@@ -975,7 +989,7 @@ function pasteToJoin(){const t=prompt('Paste the code from the big screen');if(!
 const ROUNDS={
   draw:{id:'draw',name:'Quick on the Draw',blurb:'Everyone answers. The faster you’re right, the more you score.',n:5,diffs:[1,2],dur:15000},
   pick:{id:'pick',name:'Pickpocket',blurb:'Right answers score 200. The fastest right answer steals 300 from anyone they choose.',n:5,diffs:[1,2,3],dur:15000},
-  cracker:{id:'cracker',name:'Pull the Cracker',blurb:'Answer right to pass the cracker on. Whoever’s holding it when it bangs loses 500.',goes:2,diffs:[1,2],dur:12000},
+  cracker:{id:'cracker',name:'Pull the Cracker',blurb:'Answer correctly to pass the cracker on. Whoever’s holding it when it bangs loses 500.',goes:2,diffs:[1,2],dur:12000},
   count:{id:'count',name:'The Countdown',blurb:'Points drain away as the clock runs. A wrong answer costs 250.',n:5,diffs:[2,3],dur:15000},
   wager:{id:'wager',name:'Double or Nothing',blurb:'You see the category first, then place your bet. Right wins your stake, wrong loses it.',n:5,diffs:[2,3],dur:15000,betDur:10000},
   lives:{id:'lives',name:'Last One Standing',blurb:'Three hearts each. A wrong answer, or none, costs a heart. Every heart left is worth 250, and the last one standing gets 250 more.',n:8,diffs:[1,2,3],dur:12000},
@@ -1030,7 +1044,7 @@ function onHostMsg(pid,m){
 }
 /* presence (multi-window and, later, WebRTC): a player silent for 6 s is marked away */
 setInterval(()=>{if(MODE!=='host')return;let ch=false;const now=Date.now();
-  H.players.forEach(p=>{const a=now-net.seen(p.id)>6000;if(a!==!!p.away){p.away=a;ch=true}});if(ch)renderStage()},1000);
+  H.players.forEach(p=>{const a=now-net.seen(p.id)>6000;if(a!==!!p.away){p.away=a;ch=true}});if(ch){renderStage();renderHost()}},1000);
 
 /* ---- game flow ---- */
 function startGame(){
@@ -1332,16 +1346,34 @@ function raceHTML(end){
   const head=end?'Result':H.qi===0?'And they’re off':`After question ${H.qi} of ${roundLen(r)}`;
   return `<div class="pane race"><div class="eyebrow"><span>${esc(r.name)}</span><span>${head}</span></div><div class="track">${lanes}</div>${end?`<div class="prizes">${H.players.slice().sort((a,b)=>a.place-b.place).slice(0,3).map(p=>`<span class="s${p.seat}"><b>${ORD(p.place)}</b>${esc(p.name)} +${RACE_PRIZE[p.place-1]}</span>`).join('')}</div>`:''}</div>`;
 }
+/* the stage is redrawn often, so a slide that is under way carries on in each new podium rather than starting again */
+const podSlide={};
+function slidePods(was){
+  const sc=pods.getBoundingClientRect().width/(pods.offsetWidth||1)||1,now=performance.now(),D=matchMedia('(prefers-reduced-motion:reduce)').matches?0:900;
+  pods.querySelectorAll('.pod[data-pid]').forEach(e=>{
+    const id=e.dataset.pid,L=e.getBoundingClientRect().left,a=podSlide[id];
+    if(a&&Math.abs(a.L-L)<1&&now-a.t0<D)return a.anim=e.animate([{translate:a.dx+'px 0'},{translate:'0 0'}],{duration:D,easing:'cubic-bezier(.45,0,.25,1)'}),a.anim.currentTime=now-a.t0;
+    if(was[id]==null||Math.abs(was[id]-L)<1||!D)return delete podSlide[id];
+    const dx=(was[id]-L)/sc;podSlide[id]={dx,t0:now,L};e.animate([{translate:dx+'px 0'},{translate:'0 0'}],{duration:D,easing:'cubic-bezier(.45,0,.25,1)'});
+  });
+}
 function renderStage(deltas){
   const ph=H.phase,r=round();
   pods.classList.toggle('qm',H.settings.role==='host');
-  let html='';
-  for(let s=0;s<6;s++)html+=podHTML(H.players.find(q=>q.seat===s),s,ph,r);
+  /* podiums stand in score order, highest on the left (seat order while tied), and slide when the order changes.
+     The order holds still while a question is up, so nobody hunts for their podium mid-answer. */
+  if(ph!=='q'||!H.podOrder)H.podOrder=H.players.slice().sort((a,b)=>b.score-a.score||a.seat-b.seat).map(p=>p.id);
+  const order=H.podOrder.map(P).filter(Boolean),taken=new Set(order.map(p=>p.seat));
+  H.players.forEach(p=>{if(!order.includes(p))order.push(p)});
+  const was={};pods.querySelectorAll('.pod[data-pid]').forEach(e=>was[e.dataset.pid]=e.getBoundingClientRect().left);
+  let html=order.map(p=>podHTML(p,p.seat,ph,r)).join('');
+  for(let s=0;s<6;s++)if(!taken.has(s)&&!order.some(p=>p.seat===s))html+=podHTML(null,s,ph,r);
   pods.innerHTML=html;
+  slidePods(was);
   if(deltas)H.players.forEach(p=>{if(p.delta){const d=pods.querySelector(`[data-delta="${p.id}"]`);d.textContent=(p.delta>0?'+':'')+p.delta;d.classList.add('go')}});
   scr.className='screen'+(['reveal','crackwrong','steal','stolen','pass'].includes(ph)?' reveal':'');
   let pane='';
-  syncJoinCard();
+  syncJoinCard();syncAwayNote();
   if(ph==='lobby'){
     if($('#join')){joinFoot();return renderBanner()}
     pane=joinShell();
@@ -1411,7 +1443,7 @@ const ROUND_ART={
 const ROUND_TIPS={
   draw:'Everyone answers. The <b>first</b> right answer scores 500, the next 400, and so on down.',
   pick:'Right answers score 200. The <b>fastest</b> right answer steals 300 points from anyone they choose.',
-  cracker:'Holding the cracker? Answer right and pass it on. Whoever holds it when it <b>bangs</b> loses 500.',
+  cracker:'Holding the cracker? Answer correctly and pass it on. Whoever holds it when it <b>bangs</b> loses 500.',
   count:'Points drain away as the clock runs, so answer early. A wrong answer <b>costs</b> 250.',
   wager:'You see the category, then bet 100, 250, 500 or <b>everything</b>. Right wins your bet; wrong loses it.',
   lives:'Three hearts each. A wrong answer, or none, costs a heart. Each heart left is worth <b>250</b>.',
@@ -1492,6 +1524,18 @@ function syncJoinCard(){
   if(show&&(ov.hidden||ov.dataset.title!==title)){ov.innerHTML=liveCardHTML(title);ov.dataset.title=title;refreshJoinQR()}
   ov.hidden=!show;placeCamera();
 }
+/* someone's phone has gone quiet: say plainly, on the big screen, how they get back in */
+function syncAwayNote(){
+  const el=$('#awayNote');if(!el)return;
+  const gone=H.players.filter(p=>p.away&&p.name);
+  el.hidden=!gone.length;if(!gone.length)return;
+  const names=gone.map(p=>esc(p.name)),who=names.length>1?names.slice(0,-1).join(', ')+' and '+names.at(-1):names[0],their=names.length>1?'their':`${who}’s`;
+  const lobby=H.phase==='lobby',lan=!!hostLAN();
+  el.classList.toggle('side',lan&&(lobby||Join.ov));
+  el.innerHTML=`<span class="ak">${who} ${names.length>1?'have':'has'} dropped out</span>`+(!lan?`Reload ${their} buzzer window to come back in.`
+    :lobby||Join.ov?`Open the camera on ${their} phone and scan the code on the right. ${names.length>1?'Their podiums':'The podium'} and score come back.`
+    :`Host: tap <b>Join code</b> (and <b>Pause</b> if you like). Then scan the code with ${their} phone’s camera to get ${names.length>1?'their podiums':'the podium'} and score back.`);
+}
 function flipCamera(){net.rtc.lan.flip();document.querySelectorAll('.camflip').forEach(b=>b.textContent=flipLabel())}
 /* the camera preview element survives re-renders and is moved into whichever slot is showing */
 const cam={video:null};
@@ -1564,14 +1608,14 @@ function renderHost(){
   const btn=(id,t,cls='',dis=false)=>`<button type="button" class="hb ${cls}" id="${id}" ${dis?'disabled':''}>${t}</button>`;
   $('#hostbar').innerHTML=lobby
     ?btn('bStart','Start game','primary',H.players.length<2)
-    :[btn('bNext','Next',!!H.next?'primary':'',!H.next),btn('bPause',Clock.paused?'Resume':'Pause'),btn('bSkip','Skip question','',ph!=='q'),hostLAN()?btn('bJoinCode',Join.ov?'Hide join code':'Join code'):'',qm?btn('bFlag','Flag question','',!H.q||ph==='lobby'):'',btn('bQuit',ph==='final'?'New game':'End game')].join('');
+    :[btn('bNext','Next',!!H.next?'primary':'',!H.next),btn('bPause',Clock.paused?'Resume':'Pause'),btn('bSkip','Skip question','',ph!=='q'),hostLAN()?btn('bJoinCode',Join.ov?'Hide join code':'Join code',!Join.ov&&H.players.some(p=>p.away)?'alert':''):'',qm?btn('bFlag','Flag question','',!H.q||ph==='lobby'):'',btn('bQuit',ph==='final'?'New game':'End game')].join('');
   $('#settings').hidden=!lobby;
   if(lobby)$('#settings').innerHTML=
     seg('Host','role',[['play','Playing'],['host','Quizmaster']])+
     seg('Length','length',[[0,'Short'],[1,'Standard'],[2,'Long']])+
     `<div class="setting wide"><span>Questions from</span><div class="chks">${QSETS.map(([v,t])=>`<label><input type="checkbox" data-qs="${v}" ${H.settings.sets.includes(v)?'checked':''}>${t}</label>`).join('')}</div></div>`+
     `<div class="setting wide"><span>Running order</span><span class="lineup">${H.lineup.map(id=>esc(ROUNDS[id].name)).join(' \u00b7 ')}</span><button type="button" class="hb" id="bShuffle">Shuffle</button></div>`+
-    seg('Toddler button','toddler',[[true,'On'],[false,'Off']])+
+    seg('Toddler button','toddler',[[true,'On'],[false,'Off']])+(H.settings.toddler?`<p class="setnote">The toddler’s phone has a button for each player. A tap throws a custard pie (−150), freezes their buttons or jumbles their answers, then recharges for ${TOD_RECHARGE/1000} s.${MODE==='host'?' To make a phone the toddler’s, tap <b>This is the toddler’s phone</b> after scanning.':''}</p>`:'')+
     (MODE==='studio'?seg('Robot players','bots',[[true,'On'],[false,'Off']]):'')+
     seg('Sound','sound',[[true,'On'],[false,'Off']])+
     `<div class="setting"><span>Questions</span><button type="button" class="hb" id="bReset">Forget asked questions</button>${H.flagged.length?`<button type="button" class="hb" id="bCopyFlags">Copy ${H.flagged.length} flagged</button>`:''}</div>`;
@@ -1610,7 +1654,15 @@ class Pad{
     const rb=cell.querySelector('.padcap button');if(rb)rb.onclick=()=>{this.bot=!this.bot;rb.setAttribute('aria-pressed',this.bot);this.botAct()};
     this.link=opts.link?opts.link(m=>this.onMsg(m)):net.connect(pid,m=>this.onMsg(m));
     fitBox(this.fit,360,600,opts.solo?()=>innerHeight-24:null);
-    this.el.addEventListener('click',e=>this.onClick(e));
+    /* A tap whose finger slides a little loses its click, so buttons act on the pointer instead: answers, bets, targets and
+       toddler hits as soon as the finger lands (like a buzzer), other buttons when it lifts anywhere near where it landed.
+       The copy and join buttons wait for the click, which Safari needs for the clipboard and the camera. */
+    let down=null,acted=0;
+    const act=b=>{acted=performance.now();this.press(b)};
+    this.el.addEventListener('pointerdown',e=>{const b=e.target.closest('button');down=null;if(!b||b.disabled||b.matches('[data-copy],[data-rtc]'))return;if(b.matches('[data-a],[data-bet],[data-t],[data-hit]'))act(b);else down=b});
+    this.el.addEventListener('pointerup',e=>{const b=down;down=null;if(!b||!b.isConnected||b.disabled)return;const r=b.getBoundingClientRect(),m=30;if(e.clientX>r.left-m&&e.clientX<r.right+m&&e.clientY>r.top-m&&e.clientY<r.bottom+m)act(b)});
+    this.el.addEventListener('pointercancel',()=>down=null);
+    this.el.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&performance.now()-acted>700)this.press(b)});
     this.el.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')this.join()});
     if(opts.toddler)this.render({s:'toddler',charged:true,targets:[],cycle:-1});
     else if(opts.solo&&!opts.rtc){this.render({s:'msg',h:'Quizbuzz',p:'Looking for the studio…'});setTimeout(()=>{if(!this.view)this.render({s:'msg',h:'Quizbuzz',p:'On a phone? Scan the code on the big screen to join.'})},3000)}
@@ -1628,8 +1680,7 @@ class Pad{
     if(v.s==='choose')this.botT=setTimeout(()=>this.send({t:'choose',target:pick(v.targets).id}),rnd(900,2600)/SPEED);
   }
   answer(i){const v=this.view;if(!v||v.s!=='q'||v.locked!=null||performance.now()<this.frozenTill)return;v.locked=i;this.render(v);this.send({t:'ans',q:v.qid,i})}
-  onClick(e){
-    const b=e.target.closest('button');if(!b)return;
+  press(b){
     if(b.dataset.a!=null)this.answer(+b.dataset.a);
     else if(b.dataset.t)this.send({t:'choose',target:b.dataset.t});
     else if(b.dataset.bet)this.send({t:'bet',v:+b.dataset.bet});
@@ -1656,7 +1707,7 @@ class Pad{
     else if(v.s==='msg')body=`<div class="msg"><h2>${esc(v.h||'')}</h2><p>${esc(v.p||'')}</p></div>`;
     else if(v.s==='rtcjoin')body=`<div class="msg"><h2>Quizbuzz</h2><p>You’ve found the studio.</p></div><button type="button" class="go" data-rtc="player">Join the game</button><button type="button" class="tnav ghost" data-rtc="tod">This is the toddler’s phone</button>`;
     else if(v.s==='reply'){el.classList.add('replyv');body=`<img class="rqr" src="${v.qr}" alt="Reply code"><p class="rq">Hold this up to the iPad’s camera</p><button type="button" class="rcopy" data-copy>Copy code as text</button>`}
-    else if(v.s==='lost')body=`<div class="msg"><h2>Lost the studio</h2><p>Scan the code on the big screen to rejoin. You’ll get your podium back.</p></div>`;
+    else if(v.s==='lost')body=`<div class="msg"><h2>Lost the studio</h2><p>To get back in, with your podium and score:</p><ol class="steps"><li>Ask the host to tap <b>Join code</b> on the iPad</li><li>Scan it with your phone’s camera</li><li>Tap <b>Join the game</b></li></ol></div>`;
     else if(v.s==='tut'&&v.ready)body=`<div class="msg"><h2>Ready!</h2><p>Your podium has a tick. The game starts when the host presses Start.</p></div><button type="button" class="tnav ghost" data-tut="again">Read the rules again</button>`;
     else if(v.s==='tut'){
       const L=padSlides(v),i=Math.min(this.ti||0,L.length-1),sl=L[i],last=i===L.length-1;
@@ -1687,7 +1738,8 @@ class Pad{
       :`<button type="button" class="bigred" data-hit="none" aria-label="Big button">Boo!</button>`;
     const C=659.7,p0=Math.max(0,Math.min(1,1-(v.readyIn||0)/TOD_RECHARGE));
     const ring=v.charged?'':`<svg class="ring" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="105" class="rbg"/><circle cx="110" cy="110" r="105" class="rfg" style="stroke-dasharray:${C};stroke-dashoffset:${C*(1-p0)}px"/></svg><div class="zz">z z z</div>`;
-    el.innerHTML=`<div class="body">${circles}${ring}<div class="rech">${v.charged?(t.length?'Tap someone!':'Tap the button!'):'Recharging'}</div></div>`;
+    const how=t.length?(v.charged?'Tap a player to throw a custard pie at them, freeze their buttons or jumble their answers':'Wait for the ring to fill, then tap someone again'):'Tap the big button for confetti. In the game, there’s one button for each player to attack';
+    el.innerHTML=`<div class="body"><div class="thow"><b>Toddler’s phone</b>${how}</div>${circles}${ring}<div class="rech">${v.charged?(t.length?'Tap someone!':'Tap the button!'):'Recharging'}</div></div>`;
     const fg=el.querySelector('.rfg');if(fg)requestAnimationFrame(()=>requestAnimationFrame(()=>{fg.style.setProperty('--rd',(v.readyIn||0)+'ms');fg.style.strokeDashoffset="0px"}));
     if(!v.charged&&v.readyIn>0)this.reT=setTimeout(()=>{this.view={...v,charged:true,readyIn:0};this.render(this.view)},v.readyIn+60);
   }
@@ -1696,9 +1748,11 @@ class Pad{
 /* ============ scaling ============ */
 const fits=[];
 function fitBox(box,w,h,maxH){fits.push({box,w,h,maxH});layout()}
-function layout(){for(const f of fits){const W=f.box.clientWidth;let s=W/f.w;if(f.maxH)s=Math.min(s,f.maxH()/f.h);f.box.style.height=(f.h*s)+'px';if(f.maxH)f.box.style.width=(f.w*s)+'px';f.box.firstElementChild.style.transform=`scale(${s})`}}
+function layout(){for(const f of fits){if(f.maxH)f.box.style.width='';const W=f.box.clientWidth;let s=W/f.w;if(f.maxH)s=Math.min(s,f.maxH()/f.h);f.box.style.height=(f.h*s)+'px';if(f.maxH)f.box.style.width=(f.w*s)+'px';f.box.firstElementChild.style.transform=`scale(${s})`}}
 new ResizeObserver(layout).observe(document.body);
 addEventListener('resize',layout);
+// iOS can report the old height when the resize fires after a turn, so look again as it settles
+addEventListener('orientationchange',()=>[100,300,700].forEach(t=>setTimeout(layout,t)));
 
 /* in-page pads for one-device testing (studio mode) */
 let pads=[];
@@ -1734,6 +1788,9 @@ function guestId(kind,persist){
 }
 if(MODE==='pad'||MODE==='toddler'){
   document.body.classList.add('solo');
+  // no pinch, pan or bounce on a buzzer (touch-action covers the rest)
+  for(const ev of ['gesturestart','gesturechange'])document.addEventListener(ev,e=>e.preventDefault());
+  document.addEventListener('touchmove',e=>{if(e.target.tagName!=='INPUT')e.preventDefault()},{passive:false});
   $('#app').hidden=true;
   const cell=document.createElement('div');cell.className='solocell';document.body.appendChild(cell);
   if(JOIN_CODE){ // opened from the projector's QR: connect over the LAN
