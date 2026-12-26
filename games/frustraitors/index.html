@@ -760,7 +760,7 @@ const H={
 };
 const P=id=>H.players.find(p=>p.id===id);
 const alive=()=>H.players.filter(p=>p.alive);
-const traitorCount=n=>H.settings.traitors||(n<=5?1:n<=8?2:3);
+const traitorCount=n=>H.settings.traitors||(n<=6?1:n<=9?2:3);
 const net=MODE==='studio'?makeLoopback(onHostMsg):MODE==='host'?makeMultiHost(onHostMsg):null;
 const Join={ov:false};
 
@@ -954,6 +954,14 @@ function finale(){
   H.players.forEach(p=>show(p,{s:'msg',h:(p.role===w)?'You win!':'You lose',p:w==='F'?`Every traitor has been banished. The faithful share ${MONEY(H.pot)}.`:`The traitors have taken over the castle, and the ${MONEY(H.pot)} prize pot.`}));
   stage({k:'end',w});SFX.win();renderHost();
 }
+// the host ends a game before anyone has won: stop the script, then show every role and the pot
+function endEarly(){
+  GEN++;Clock.ev.forEach(e=>e.dead=true);Clock.ev=[];Clock.paused=false;H.skip=false;H.waiting=false;Join.ov=false;
+  H.phase='end';H.asking=null;
+  const ts=names(H.players.filter(p=>p.role==='T').map(p=>p.name)),one=H.players.filter(p=>p.role==='T').length===1;
+  H.players.forEach(p=>show(p,{s:'msg',h:'The game is over',p:p.role==='T'&&p.alive?`The host ended the game, and you got away with it. ${MONEY(H.pot)} was in the pot.`:`The host ended the game. The ${one?'traitor was':'traitors were'} ${ts}.`}));
+  stage({k:'end',w:'E'});SFX.win();renderHost();
+}
 function endGame(){
   GEN++;Clock.ev.forEach(e=>e.dead=true);Clock.ev=[];Clock.paused=false;
   H.phase='lobby';H.asking=null;H.day=0;Join.ov=false;
@@ -1028,7 +1036,8 @@ function renderStage(){
     case 'night':html=`<div class="k">Night falls</div><h1 class="h mid">Everyone, choose a name on your phone</h1><p>The traitors are choosing their victim. The faithful choose who they suspect. Every phone looks the same, so nobody can tell who is who.</p>${count}`;break;
     case 'dawn':html=`<div class="k">The castle sleeps</div><h1 class="h">Sleep well</h1><p>If you can…</p>`;break;
     case 'end':{const w=st.w;
-      html=`<div class="k">The game is over</div><h1 class="h ${w==='F'?'gold':'red'} reveal">${w==='F'?'The faithful win!':'The traitors win!'}</h1><p>${w==='F'?`Every traitor has been banished. The faithful share ${MONEY(H.pot)}.`:`They take the ${MONEY(H.pot)} prize pot.`}</p>
+      const ts=H.players.filter(p=>p.role==='T'),left=ts.filter(p=>p.alive).length;
+      html=`<div class="k">The game is over</div><h1 class="h ${w==='F'?'gold':'red'} reveal">${w==='F'?'The faithful win!':w==='T'?'The traitors win!':`The ${ts.length===1?'traitor was':'traitors were'} ${names(ts.map(p=>esc(p.name)))}`}</h1><p>${w==='F'?`Every traitor has been banished. The faithful share ${MONEY(H.pot)}.`:w==='T'?`They take the ${MONEY(H.pot)} prize pot.`:`The game ended early${left?`, with ${left===1?'one traitor':left+' traitors'} still in the castle`:''}. ${MONEY(H.pot)} was in the pot.`}</p>
         <div class="endgrid">${H.players.map(p=>`<span class="s${p.seat} ${p.role==='T'?'t':''}">${esc(p.name)}<em>${p.role==='T'?'Traitor':'Faithful'}${p.fate?' · '+p.fate:''}</em></span>`).join('')}</div>`;break}
   }
   scene.className=cls;scene.innerHTML=html;
@@ -1083,8 +1092,8 @@ function renderHost(){
   if(lobby)$('#settings').innerHTML=seg('Traitors','traitors',[[0,'Auto'],[1,'1'],[2,'2'],[3,'3']])+seg('Round Table talk','talk',[[60,'1 min'],[180,'3 min'],[300,'5 min']])+
     (MODE==='studio'?seg('Robots','bots',[[true,'On'],[false,'Off']]):'')+seg('Sound','sound',[[true,'On'],[false,'Off']]);
   const n=H.players.length;
-  $('#note').innerHTML=lobby?`${MODE==='host'?'Everyone plays on their own phone, the host too: nothing secret ever appears on this screen. ':MODE==='studio'?'Practice: you are phone 1; robots play the rest. ':''}Auto picks ${n?traitorCount(n):'1–3'} traitor${n&&traitorCount(n)===1?'':'s'}${n?` for ${n} guests`:''} (1 up to 5 guests, 2 up to 8, then 3). Best with 6 or more.`
-    :'Next skips the current wait. The game carries on by itself otherwise.';
+  $('#note').innerHTML=lobby?`${MODE==='host'?'Everyone plays on their own phone, the host too: nothing secret ever appears on this screen. ':MODE==='studio'?'Practice: you are phone 1; robots play the rest. ':''}Auto picks ${n?traitorCount(n):'1–3'} traitor${n&&traitorCount(n)===1?'':'s'}${n?` for ${n} guests`:''} (1 up to 6 guests, 2 up to 9, then 3). Best with 6 or more.`
+    :H.phase==='end'?'New game goes back to the lobby, with everyone still joined.':'Next skips the current wait. The game carries on by itself otherwise. End game reveals the traitors.';
   $('#pausedOv').hidden=!Clock.paused;
 }
 document.addEventListener('click',e=>{
@@ -1096,7 +1105,7 @@ document.addEventListener('click',e=>{
   else if(b.id==='bJoin'){Join.ov=!Join.ov;renderStage();renderHost()}
   else if(b.id==='bPractice'){const n=H.players.length;
     if(!n||confirm(`${n===1?'One guest has':n+' guests have'} joined. Leave them and go back to the practice castle?`)){history.replaceState(null,'',location.pathname+location.search);location.reload()}}
-  else if(b.id==='bEnd'){if(H.phase==='end'||confirm('End this game and go back to the lobby?'))endGame()}
+  else if(b.id==='bEnd'){if(H.phase==='end')endGame();else if(confirm('End the game now and reveal the traitors?'))endEarly()}
 });
 /* the Round Table clock */
 function frame(){
