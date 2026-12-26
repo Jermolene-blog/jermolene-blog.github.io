@@ -1,8 +1,8 @@
 /* AnimalKit: the animals that the bear games (Bear Beat, Bear Scare, Bowling Bear and Trackaholic) offer
    besides the bear, and what the games need to know about their rigs, which are named differently from the bear's.
 
-   The models are WildMesh 3D's free demo animals (CC BY-NC 4.0), Animal Animator's tiger and elephant and hino's
-   cat (both CC BY 4.0), slimmed by toys-src/animals/tools/build.mjs into <id>.js beside this file, each of which adds itself to
+   The models are WildMesh 3D's free demo animals (CC BY-NC 4.0), Animal Animator's tiger and elephant, hino's
+   cat, GremorySaiyan's rhino and Tarek Saad's T. rex (all CC BY 4.0), slimmed by toys-src/animals/tools/build.mjs into <id>.js beside this file, each of which adds itself to
    window.ANIMAL_MODELS. They arrive as scripts, not fetched, so that the games work when opened from disk. Their
    gaits (GAITS) stay on the spot. The demos have only an idle and a walk; the tiger also trots and gallops, and the
    elephant and cat run. Each may have a CHEER (a roar, a trunk raised). The games fake
@@ -25,7 +25,9 @@
 			demo('honey-badger', 'Honey Badger', 'HONEY BADGER', '493479902bdd4285a6342b3bde5ab75e'),
 			byAA('tiger', 'Tiger', 'Siberian Tiger - Rigged, Animated, Fur (Amur)', 'siberian-tiger-rigged-animated-fur-amur-860f119b7a9f485096136789eedee908'),
 			byAA('elephant', 'Elephant', 'African Elephant Bull - Rigged & Animated', 'african-elephant-bull-rigged-animated-436483857ce84c77bd0f6c76fb3d4d2d'),
-			{ id: 'cat', name: 'Cat', title: 'cat animation', author: 'hino', authorUrl: 'https://sketchfab.com/Slava251114', credit: '“cat animation” by hino', licence: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/cat-animation-9c5c0721cc3b4c068706085a2b3e0dc8' }
+			{ id: 'cat', name: 'Cat', title: 'cat animation', author: 'hino', authorUrl: 'https://sketchfab.com/Slava251114', credit: '“cat animation” by hino', licence: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/cat-animation-9c5c0721cc3b4c068706085a2b3e0dc8' },
+			{ id: 'rhino', name: 'Rhino', title: 'Rhino Animation Walk', author: 'GremorySaiyan', authorUrl: 'https://sketchfab.com/GremorySaiyan', credit: '“Rhino Animation Walk” by GremorySaiyan', licence: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/rhino-animation-walk-a915d9179fe6422b9d669a3a0d726b8e' },
+			{ id: 't-rex', name: 'T. rex', title: 'Rigged T-Rex Fabulous', author: 'Tarek Saad', authorUrl: 'https://sketchfab.com/Tarek.Saad.Khalifa', credit: '“Rigged T-Rex Fabulous” by Tarek Saad', licence: 'CC BY 4.0', url: 'https://sketchfab.com/3d-models/rigged-t-rex-fabulous-4083ead8f9aa49b5b10407717bf6f60a' }
 		],
 		// the clips the games play as gaits, slowest first, and the one-shot an animal may cheer with
 		GAITS: ['Walk', 'Trot', 'Run', 'Gallop'],
@@ -54,12 +56,16 @@
 		// Animal Animator's ('DEF-head_86', 'DEF-neck.01_89', 'DEF-spine_01_81', 'DEF-foot.L_22', 'DEF-pad_fore.L_60',
 		// whose dots three.js takes out as it loads them: 'DEF-neck01_89', 'DEF-footL_22') or the cat's ('cu_cat_hips_03',
 		// 'cu_cat_neck0_00', 'cu_cat_L_foot_07', 'cu_cat_R_hand_047').
+		// The rhino's are 3ds Max biped bones ('Bip01_Head_010', 'Bip01_L_Foot_037'), the T. rex's 'jt_Head_C_08',
+		// 'jt_Hips_C_031', 'jt_Foot_L_053' (its little arms aren't counted as feet).
 		// `back` is the pelvis, or the alligator's first spine bone, which with the head gives the facing
 		rig(model) {
 			const CAT = { head: 'Head', hips: 'Pelvis', spine1: 'Spine1', spine2: 'Spine2', neck0: 'Neck1', neck1: 'Neck2',
 				L_foot: 'FootL', R_foot: 'FootR', L_hand: 'HandL', R_hand: 'HandR' };
 			const B = {}, name = n => { n = n.replace(/_\d+$/, '').replace(/^Rig/, '');
 				if (n.startsWith('cu_cat_')) { n = n.slice(7); return CAT[n] || n; }
+				if (n.startsWith('Bip01_') || n.startsWith('jt_')) { n = n.replace(/^Bip01_|^jt_/, '').replace(/_C$/, '');
+					return { Hips: 'Pelvis', Neck: 'Neck1', L_Foot: 'FootL', R_Foot: 'FootR', L_Hand: 'HandL', R_Hand: 'HandR', Foot_L: 'FootL', Foot_R: 'FootR' }[n] || n; }
 				if (n.startsWith('DEF-')) { n = n.slice(4).replace(/[._]?0*(\d+)$/, '$1'); n = n[0].toUpperCase() + n.slice(1); }
 				return n; };
 			model.traverse(o => { if (o.isBone) { const n = name(o.name); if (!B[n]) B[n] = o; } });

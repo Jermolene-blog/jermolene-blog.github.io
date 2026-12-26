@@ -396,7 +396,7 @@ const clips = new Map(), stats = new Map();
    everything else to the idle, or for one without an idle its walk held still) and the bone
    overlay gives way to whole-body moves: the routine's hip sway and hop, a bounce and a roll on the beat, and
    rearing up for the routines danced on the hind legs. */
-const LEN_K = { alligator: 1.5, elephant: 1.4, cat: 0.8 }, GAIT = /^(Walk|WalkSlow|Trot|Run|RunR|Loco_Run|Sprint|Sneak)/;
+const LEN_K = { alligator: 1.5, elephant: 1.4, cat: 0.8, rhino: 1.3, 't-rex': 1.6 }, GAIT = /^(Walk|WalkSlow|Trot|Run|RunR|Loco_Run|Sprint|Sneak)/;
 let animal = window.AnimalKit ? AnimalKit.chosen : 'bear', animalProto = null;
 const protos = {};
 function loadAnimalProto(id) {
@@ -413,7 +413,7 @@ function loadAnimalProto(id) {
     wrap.position.x -= c.x; wrap.position.z -= c.z; wrap.position.y -= box.min.y; wrap.updateMatrixWorld(true);
     box.setFromObject(m, true); size = box.getSize(new THREE.Vector3());
     const cl = new Map(gltf.animations.map(c => [c.name, c]));
-    return { id, wrap, clips: cl, idle: cl.get('Idle') || cl.get('Breathing') || null, walk: cl.get('Walk'), height: size.y, len: Math.max(size.x, size.z) };
+    return { id, wrap, clips: cl, biped: R.feet.length === 2, idle: cl.get('Idle') || cl.get('Breathing') || null, walk: cl.get('Walk'), height: size.y, len: Math.max(size.x, size.z) };
   }));
 }
 // the action on this bear's mixer for one of the bear's clips
@@ -539,11 +539,11 @@ function safeLower(x, y, z, sgn) { // a forearm flung far outward drags the armp
 const FLING = { head: 1.3, spine: 1.5, side: 1.4, hop: 1.8 };   // everything a bit bigger than life
 const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion();
 // An animal's dance without the bear's bones: a bounce on the beat, a roll over two, and rearing up (about the hips)
-// while the routine is on its hind legs
+// while the routine is on its hind legs, unless it stands on two already (the T. rex)
 const amQ = new THREE.Quaternion(), amR = new THREE.Quaternion(), amY = new THREE.Quaternion(), amP = new THREE.Vector3(), amV = new THREE.Vector3();
 function animalMoves(bear, beat, w, dt) {
   const A = bear.animal, k = w * bear.amp;
-  bear.hindW += ((state.posture === 'hind' ? 1 : 0) - bear.hindW) * (1 - Math.exp(-dt / 0.25));
+  bear.hindW += ((state.posture === 'hind' && !A.biped ? 1 : 0) - bear.hindW) * (1 - Math.exp(-dt / 0.25));
   bear.root.position.addScaledVector(UP, Math.abs(Math.sin(Math.PI * beat)) * 0.07 * A.height * k * bear.scale);
   amY.copy(bear.root.quaternion);
   amQ.setFromAxisAngle(r0, 0.7 * bear.hindW).multiply(amR.setFromAxisAngle(f0, Math.sin(Math.PI * beat / 2) * 0.12 * k * (bear.mirror ? -1 : 1)));
