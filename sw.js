@@ -30,7 +30,7 @@ responses can still be stored.
 "use strict";
 
 self.PRECACHE = {
-	"version": "215a1db5394b8101",
+	"version": "4ae6a5879fb6afab",
 	"urls": [
 		"/games/",
 		"/toys/",
@@ -90,6 +90,12 @@ self.PRECACHE = {
 		"/games/catflap/icon.svg",
 		"/games/catflap/",
 		"/games/catflap/manifest.webmanifest",
+		"/games/frustrators/apple-touch-icon.png",
+		"/games/frustrators/icon-192.png",
+		"/games/frustrators/icon-512.png",
+		"/games/frustrators/icon.svg",
+		"/games/frustrators/",
+		"/games/frustrators/manifest.webmanifest",
 		"/games/icon-192.png",
 		"/games/icon-512.png",
 		"/games/jumbleword/apple-touch-icon.png",
@@ -322,6 +328,7 @@ self.PRECACHE = {
 		"/screenshots/tools/canon-eos-r10-field-guide.webp",
 		"/screenshots/toys/flowing-field.webp",
 		"/screenshots/toys/fractaliser.webp",
+		"/screenshots/games/frustrators.webp",
 		"/screenshots/tools/jpegged.webp",
 		"/screenshots/games/jumbleword.webp",
 		"/screenshots/toys/knottery.webp",
@@ -364,6 +371,7 @@ self.PRECACHE = {
 		"https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js",
 		"https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap",
 		"https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&family=JetBrains+Mono:wght@400;500&display=swap",
+		"https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap",
 		"https://fonts.googleapis.com/css2?family=Shrikhand&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap",
 		"https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&display=swap",
 		"https://fonts.googleapis.com/css2?family=Monoton&family=Barlow+Semi+Condensed:wght@400;500;600&display=swap",
