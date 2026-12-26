@@ -115,13 +115,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mustard);outlin
 .pod{width:220px;height:196px;position:relative}
 .pod .face{position:absolute;inset:34px 0 0;border-radius:12px 12px 4px 4px;background:linear-gradient(var(--wood2),var(--wood));box-shadow:inset 0 0 0 4px #0002,0 10px 20px #0008;display:flex;flex-direction:column;align-items:center;padding-top:16px;gap:6px}
 .pod .lampbar{position:absolute;left:10px;right:10px;top:0;height:30px;border-radius:10px 10px 0 0;background:var(--seat);box-shadow:inset 0 -6px 0 #0003;transition:filter .2s}
-.pod .name{width:186px;height:50px;border-radius:8px;background:#3c2a1c;color:#8c7860;display:grid;place-items:center;font:400 18px var(--f-label);text-transform:uppercase;letter-spacing:1px;transition:background .15s,color .15s,box-shadow .15s;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 8px}
+.pod .name{width:200px;height:54px;border-radius:8px;background:#3c2a1c;color:#8c7860;display:grid;place-items:center;font:400 23px var(--f-label);text-transform:uppercase;letter-spacing:0;white-space:nowrap;overflow:hidden;transition:background .15s,color .15s,box-shadow .15s;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 8px}
+.pod .name.long{font-size:19px}
 .pod.here .name{background:#f8ecd0;color:var(--ink);box-shadow:0 0 18px #ffe6a855}
 .pod.lit .name{background:#fffbe9;color:var(--ink);box-shadow:0 0 30px #ffe08a,0 0 0 3px #ffd36a}
 .pod.ok .name{background:var(--ok);color:#16200a;box-shadow:0 0 30px #b5dd3a}
 .pod.bad .name{background:var(--bad);color:#fff;box-shadow:0 0 20px #ff6a4a88}
 .pod.empty{opacity:.45}
-.pod .score{font:400 40px/1 var(--f-label);color:var(--cream);font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #0006}
+.pod .score{font:400 50px/1 var(--f-label);color:var(--cream);font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #0006}
 .pod .delta{position:absolute;left:0;right:0;top:-20px;text-align:center;font:400 40px var(--f-display);color:#fff;text-shadow:3px 3px 0 var(--plum);opacity:0;pointer-events:none}
 .pod .delta.go{animation:rise 2.2s ease-out}
 @keyframes rise{0%{opacity:0;transform:translateY(30px)}15%{opacity:1;transform:translateY(0)}80%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
@@ -172,6 +173,24 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mustard);outlin
 .pad .ab[disabled]{cursor:default}
 .pad.locked .ab:not(.mine){opacity:.25}
 .pad.locked .ab.mine{box-shadow:0 0 0 4px var(--cream),0 0 24px #ffe7a0}
+.pad .top .pl{margin-left:auto;font:400 15px var(--f-label);opacity:.75}
+.pad .ptimer{flex:none;height:8px;border-radius:4px;background:#ffffff1c;overflow:hidden}
+.pad .ptimer i{display:block;height:100%;background:var(--mustard);transform-origin:left;border-radius:4px}
+.pad .ptimer i.low{background:var(--bad)} .pad .ptimer.paused i{opacity:.4}
+.pad .pworth{text-align:center;font:400 13px var(--f-label);letter-spacing:2px;text-transform:uppercase;color:var(--cream2);margin-top:-4px}
+.pad .pworth b{font:400 28px var(--f-display);color:var(--mustard);letter-spacing:0;margin-left:8px;font-variant-numeric:tabular-nums}
+.pad .msg.tight{margin:0;gap:6px} .pad .msg.tight h2{font-size:32px} .pad .msg.tight p{font-size:17px}
+.pad .verdict.tight{margin:0;gap:6px} .pad .verdict.tight .mark{width:84px;height:84px;font-size:52px} .pad .verdict.tight .pts{font-size:32px}
+.pad .pboard{list-style:none;margin:auto 0 0;padding:0;display:flex;flex-direction:column;gap:5px;overflow:hidden}
+.pad .pboard li{display:flex;align-items:center;gap:10px;padding:6px 12px;border-radius:12px;background:#ffffff12;font:600 17px var(--f-body)}
+.pad .pboard li.me{background:var(--seat);color:var(--ink)}
+.pad .pboard .bp{width:40px;font:400 14px var(--f-label)} .pad .pboard .bn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .pad .pboard .bs{font:400 17px var(--f-label);font-variant-numeric:tabular-nums}
+.pad .prace{margin:auto 0 0;display:flex;flex-direction:column;gap:5px}
+.pad .prace .pl{display:flex;align-items:center;gap:8px;font:600 13px var(--f-body)}
+.pad .prace .rn{width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.8} .pad .prace .me .rn{opacity:1;color:var(--mustard)}
+.pad .prace .rt{position:relative;flex:1;height:22px;border-radius:11px;background:#ffffff12;border-right:3px solid var(--cream2)}
+.pad .prace .rt i{position:absolute;top:0;width:22px;height:22px;border-radius:50%;background:var(--seat);font:400 9px/22px var(--f-label);text-align:center;color:var(--ink);font-style:normal;transition:left .8s ease-out}
+.pad .prace .me .rt i{box-shadow:0 0 0 2px var(--cream)}
 .pad .lockline{text-align:center;font:400 13px var(--f-label);letter-spacing:2px;text-transform:uppercase;color:var(--mustard);min-height:16px}
 .pad .verdict{margin:auto 0;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
 .pad .verdict .mark{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;font:400 90px/1 var(--f-display);color:#fff}
@@ -851,6 +870,10 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const LETTERS='ABCD';
+// phone parts: the question clock, the standings and the race
+const padTimer=v=>v.left==null?'':`<div class="ptimer${v.paused?' paused':''}"><i></i></div>`+(v.worth?`<div class="pworth">Worth <b>1000</b></div>`:'');
+const padBoard=v=>!v.board?'':`<ol class="pboard">${v.board.map(b=>`<li class="s${b.seat}${b.me?' me':''}"><span class="bp">${b.place}</span><span class="bn">${esc(b.n)}</span><span class="bs">${b.score}</span></li>`).join('')}</ol>`;
+const padRace=v=>!v.race?'':`<div class="prace">${v.race.map(r=>`<div class="pl s${r.seat}${r.me?' me':''}"><span class="rn">${esc(r.n)}</span><span class="rt"><i style="left:calc(${(r.pos*100).toFixed(1)}% - ${(r.pos*22).toFixed(1)}px)">${r.place?ORD(r.place):''}</i></span></div>`).join('')}</div>`;
 const ORD=n=>n+(['th','st','nd','rd'][(n%100>>3^1&&n%10)]||'th');
 
 /* ============ question bank (lightly scrambled so the answers aren't readable in the source) ============ */
@@ -1254,7 +1277,7 @@ function flagQuestion(){
   if(!H.flagged.some(f=>f.id===H.q.id)){H.flagged.push({id:H.q.id,q:H.q.text});store.set('qb.flagged',H.flagged)}
   banner('Question flagged for review',1400);renderHost();
 }
-function togglePause(){Clock.paused=!Clock.paused;$('#pausedOv').hidden=!Clock.paused;renderHost()}
+function togglePause(){Clock.paused=!Clock.paused;$('#pausedOv').hidden=!Clock.paused;if(H.phase!=='lobby')sync();else renderHost()}
 function abandon(){Join.ov=false;Clock.ev.forEach(e=>e.dead=true);Clock.ev=[];H.cracker=null;setPhase('lobby');H.ri=-1;H.q=null;
   H.players.forEach(p=>Object.assign(p,{score:0,shown:0,ans:null,ok:null,ready:false,out:false,hearts:0,bet:0,fx:null,perm:null}));
   Clock.paused=false;$('#pausedOv').hidden=true;sync()}
@@ -1263,19 +1286,23 @@ function abandon(){Join.ov=false;Clock.ev.forEach(e=>e.dead=true);Clock.ev=[];H.
 function tutOpts(){return {lineup:H.lineup,toddler:H.settings.toddler,role:H.settings.role,bank:Bank.all.filter(inSet).length}}
 function padView(p){
   const r=round(),ph=H.phase;
-  const base={name:p.name,seat:p.seat,score:p.score,fx:p.fx||null,hearts:r&&r.id==='lives'&&ph!=='intro'?p.hearts:null};
+  const base={name:p.name,seat:p.seat,score:p.score,fx:p.fx||null,hearts:r&&r.id==='lives'&&ph!=='intro'?p.hearts:null,
+    // round the table the iPad is far off, so each phone carries its place, the standings and the race
+    place:ph==='lobby'||ph==='lineup'?null:placeOf(p),
+    board:['intro','scores','final','raceend'].includes(ph)?boardFor(p):null,
+    race:r&&r.id==='furlong'&&['intro','reveal','race','raceend'].includes(ph)?raceFor(p):null};
   const answer=()=>LETTERS[H.q.k]+'. '+H.q.opts[H.q.k];
   if(ph==='lobby')return {...base,s:'tut',ready:p.ready,...tutOpts()};
   if(ph==='lineup')return {...base,s:'msg',h:'Tonight’s rounds',p:H.lineup.map(id=>ROUNDS[id].name).join(' · ')};
   if(ph==='intro')return {...base,s:'msg',h:r.name,p:r.blurb};
   if(ph==='bet'){
     if(p.bet)return {...base,s:'msg',h:`Bet ${p.bet}`,p:`On ${catName(H.q)}. Waiting for the others…`};
-    return {...base,s:'bet',cat:catName(H.q),opts:betOptions(p)};
+    return {...base,s:'bet',cat:catName(H.q),opts:betOptions(p),...timeLeft()};
   }
   if(ph==='q'){
     if(r.id==='lives'&&p.out)return {...base,s:'msg',h:'You’re out',p:'No hearts left. Cheer on the others!'};
     if(r.id==='cracker'&&p.id!==H.cracker.holder)return {...base,s:'watch',p:`${P(H.cracker.holder).name} has the cracker!`};
-    return {...base,s:'q',qid:H.q.id,text:H.q.text,opts:H.q.opts,locked:p.ans?p.ans.i:null,x2:p.mult===2,perm:p.perm,
+    return {...base,s:'q',qid:H.q.id,text:H.q.text,opts:H.q.opts,locked:p.ans?p.ans.i:null,x2:p.mult===2,perm:p.perm,...timeLeft(),worth:r.id==='count'&&!p.ans,holder:r.id==='cracker',
       frozenMs:Math.max(0,(p.frozenUntil||0)-Clock.v),bet:r.id==='wager'?p.bet:0};
   }
   if(ph==='reveal'){
@@ -1304,6 +1331,11 @@ function padView(p){
   return {...base,s:'msg',h:'Stand by',p:''};
 }
 function rankOf(p){return 1+H.players.filter(q=>q.score>p.score).length}
+const placeOf=p=>(H.players.some(q=>q!==p&&q.score===p.score)?'=':'')+ORD(rankOf(p));
+const boardFor=p=>[...H.players].sort((a,b)=>b.score-a.score||a.seat-b.seat).map(q=>({n:q.name,seat:q.seat,score:q.score,place:placeOf(q),me:q===p}));
+const raceFor=p=>H.players.map(q=>({n:q.name,seat:q.seat,pos:Math.min(1,q.pos||0),place:q.place||0,me:q===p}));
+// the question clock for a phone to run itself, in real milliseconds (it stops while the host pauses)
+const timeLeft=()=>({left:Math.max(0,H.qDur-(Clock.v-H.qStart))/SPEED,dur:H.qDur/SPEED,paused:Clock.paused});
 function sync(deltas){
   H.players.forEach(p=>net.send(p.id,padView(p)));
   if(H.settings.toddler)net.send('tod',todView());
@@ -1334,7 +1366,7 @@ function podHTML(p,s,ph,r){
   const lives=r&&r.id==='lives'&&!['intro','scores','final','lineup'].includes(ph);
   const hearts=lives?`<div class="hearts">${[0,1,2].map(i=>`<i class="${i<p.hearts?'':'gone'}">${HEART}</i>`).join('')}</div>`:'';
   const bet=r&&r.id==='wager'&&p.bet&&['q','reveal'].includes(ph)?`<div class="bettag">${p.bet}</div>`:'';
-  return `<div class="pod s${s} ${cls}" data-pid="${p.id}"><div class="lampbar"></div>${hold?crackerSVG():''}${hearts}${bet}<div class="face"><div class="name">${esc(p.name)}</div><div class="score" data-score="${p.id}">${p.shown}</div></div>${p.mult===2&&ph==='q'?'<div class="x2">×2</div>':''}${ph==='lobby'&&p.ready?'<div class="rdy">✓</div>':''}${p.splatUntil>Clock.v?'<div class="splatfx"></div>':''}${p.frozenUntil>Clock.v?'<div class="icefx"></div>':''}${p.away?'<div class="awaytag">Away</div>':''}<div class="delta" data-delta="${p.id}"></div></div>`;
+  return `<div class="pod s${s} ${cls}" data-pid="${p.id}"><div class="lampbar"></div>${hold?crackerSVG():''}${hearts}${bet}<div class="face"><div class="name${p.name.length>10?' long':''}">${esc(p.name)}</div><div class="score" data-score="${p.id}">${p.shown}</div></div>${p.mult===2&&ph==='q'?'<div class="x2">×2</div>':''}${ph==='lobby'&&p.ready?'<div class="rdy">✓</div>':''}${p.splatUntil>Clock.v?'<div class="splatfx"></div>':''}${p.frozenUntil>Clock.v?'<div class="icefx"></div>':''}${p.away?'<div class="awaytag">Away</div>':''}<div class="delta" data-delta="${p.id}"></div></div>`;
 }
 function lampsHTML(){return `<div class="lamps" id="lamps">${'<i class="lamp"></i>'.repeat(15)}</div>`}
 function boardRows(list){
@@ -1690,6 +1722,16 @@ class Pad{
     else if(b.classList.contains('go'))this.join();
     else if(b.dataset.tut){const L=padSlides(this.view).length,d=b.dataset.tut;if(d==='ready'){this.send({t:'ready',v:true});return}if(d==='again'){this.ti=0;this.send({t:'ready',v:false});return}this.ti=Math.max(0,Math.min(L-1,(this.ti||0)+(d==='next'?1:-1)));this.render(this.view)}
   }
+  // the question clock as a draining bar, and in The Countdown what a right answer is worth now
+  runTimer(v){
+    cancelAnimationFrame(this.timerF);const bar=this.el.querySelector('.ptimer i');if(!bar)return;
+    const end=performance.now()+v.left,worth=this.el.querySelector('.pworth b');
+    const step=()=>{const left=v.paused?v.left:Math.max(0,end-performance.now()),f=v.dur?left/v.dur:0;
+      bar.style.transform=`scaleX(${f})`;bar.classList.toggle('low',left<3000/SPEED);
+      if(worth)worth.textContent=Math.max(50,Math.round(1000*f/10)*10);
+      if(left>0&&!v.paused)this.timerF=requestAnimationFrame(step)};
+    step();
+  }
   render(v){
     const el=this.el;
     let key=null;
@@ -1701,10 +1743,10 @@ class Pad{
     if(v.s==='toddler')return this.renderToddler(v);
     const seat=v.seat!=null?` s${v.seat}`:'';el.className='pad'+seat;
     const hearts=v.hearts!=null?`<span class="hp">${[0,1,2].map(i=>`<i class="${i<v.hearts?'':'gone'}">${HEART}</i>`).join('')}</span>`:'';
-    const top=v.name?`<div class="top"><span class="n">${esc(v.name)}</span>${hearts}<span class="s">${v.score}</span></div>`:`<div class="top"><span class="n">${esc(this.opts.label||'Buzzer')}</span><span class="s"></span></div>`;
+    const top=v.name?`<div class="top"><span class="n">${esc(v.name)}</span>${hearts}${v.place?`<span class="pl">${v.place}</span>`:''}<span class="s">${v.score}</span></div>`:`<div class="top"><span class="n">${esc(this.opts.label||'Buzzer')}</span><span class="s"></span></div>`;
     let body='';
     if(v.s==='join'){const id='nm-'+this.pid,nm=this.opts.solo?store.get('qb.name',''):this.opts.name;body=`<div class="msg"><h2>Quizbuzz</h2><p>What’s your name?</p></div><input id="${id}" maxlength="12" value="${esc(nm)}" placeholder="Your name" autocomplete="off" aria-label="Your name"><button type="button" class="go">Take my place</button>`}
-    else if(v.s==='msg')body=`<div class="msg"><h2>${esc(v.h||'')}</h2><p>${esc(v.p||'')}</p></div>`;
+    else if(v.s==='msg')body=`<div class="msg${v.race||v.board?' tight':''}"><h2>${esc(v.h||'')}</h2><p>${esc(v.p||'')}</p></div>`+padRace(v)+padBoard(v);
     else if(v.s==='rtcjoin')body=`<div class="msg"><h2>Quizbuzz</h2><p>You’ve found the studio.</p></div><button type="button" class="go" data-rtc="player">Join the game</button><button type="button" class="tnav ghost" data-rtc="tod">This is the toddler’s phone</button>`;
     else if(v.s==='reply'){el.classList.add('replyv');body=`<img class="rqr" src="${v.qr}" alt="Reply code"><p class="rq">Hold this up to the iPad’s camera</p><button type="button" class="rcopy" data-copy>Copy code as text</button>`}
     else if(v.s==='lost')body=`<div class="msg"><h2>Lost the studio</h2><p>To get back in, with your podium and score:</p><ol class="steps"><li>Ask the host to tap <b>Join code</b> on the iPad</li><li>Scan it with your phone’s camera</li><li>Tap <b>Join the game</b></li></ol></div>`;
@@ -1714,21 +1756,22 @@ class Pad{
       body=`<div class="tk2">How to play · ${i+1} of ${L.length}</div><div class="pcard"><div class="art" data-t0="${performance.now()}" aria-hidden="true">${sl.art}</div></div><div class="pt">${sl.t}</div><p class="pb">${sl.b}</p><div class="tnavs">${i?'<button type="button" class="tnav ghost" data-tut="back">Back</button>':''}<button type="button" class="tnav" data-tut="${last?'ready':'next'}">${last?'I’m ready':'Next'}</button></div>`;
     }
     else if(v.s==='watch')body=`<div class="msg">${crackerSVG().replace('class="cracker wob"','class="wob" width="220"')}<p>${esc(v.p)}</p></div>`;
-    else if(v.s==='bet')body=`<div class="cat2">The category is</div><div class="catn">${esc(v.cat)}</div><div class="cat2">How much will you bet?</div>${v.opts.map(o=>`<button type="button" class="betb" data-bet="${o}">${o===v.score&&o>100?`All in · ${o}`:o}</button>`).join('')}`;
+    else if(v.s==='bet')body=padTimer(v)+`<div class="cat2">The category is</div><div class="catn">${esc(v.cat)}</div><div class="cat2">How much will you bet?</div>${v.opts.map(o=>`<button type="button" class="betb" data-bet="${o}">${o===v.score&&o>100?`All in · ${o}`:o}</button>`).join('')}`;
     else if(v.s==='q'){
       if(v.frozenMs>0)this.frozenTill=performance.now()+v.frozenMs;
       const frozen=performance.now()<this.frozenTill;
       if(v.locked!=null)el.classList.add('locked');
       const order=v.perm||[0,1,2,3];
-      body=`<div class="pq">${esc(v.text)}</div>${order.map(i=>`<button type="button" class="ab c${i}${v.locked===i?' mine':''}" data-a="${i}" ${v.locked!=null||frozen?'disabled':''}><span class="let">${LETTERS[i]}</span><span>${esc(v.opts[i])}</span></button>`).join('')}<div class="lockline">${v.locked!=null?'Locked in':v.perm?'Your buttons are jumbled!':v.bet?`Your bet: ${v.bet}`:v.x2?'Double points!':''}</div>`;
+      body=padTimer(v)+`<div class="pq">${esc(v.text)}</div>${order.map(i=>`<button type="button" class="ab c${i}${v.locked===i?' mine':''}" data-a="${i}" ${v.locked!=null||frozen?'disabled':''}><span class="let">${LETTERS[i]}</span><span>${esc(v.opts[i])}</span></button>`).join('')}<div class="lockline">${v.locked!=null?'Locked in':v.holder?'You have the cracker!':v.perm?'Your buttons are jumbled!':v.bet?`Your bet: ${v.bet}`:v.x2?'Double points!':''}</div>`;
       if(frozen){body+=`<div class="ovl ice"><b>Frozen!</b><span>The toddler got you</span></div>`;this.reT=setTimeout(()=>this.render(this.view),this.frozenTill-performance.now()+30)}
     }
     else if(v.s==='verdict'){
       const mark={ok:'✓',bad:'✗',none:'–'}[v.ok];
-      body=`<div class="verdict"><div class="mark ${v.ok}">${mark}</div><div class="pts">${v.delta>0?'+'+v.delta:v.delta<0?v.delta:v.ok==='none'?'No answer':'No points'}</div>${v.correct?`<p>Answer: ${esc(v.correct)}</p>`:''}${v.note?`<p>${esc(v.note)}</p>`:''}</div>`;
+      body=`<div class="verdict${v.race?' tight':''}"><div class="mark ${v.ok}">${mark}</div><div class="pts">${v.delta>0?'+'+v.delta:v.delta<0?v.delta:v.ok==='none'?'No answer':'No points'}</div>${v.correct?`<p>Answer: ${esc(v.correct)}</p>`:''}${v.note?`<p>${esc(v.note)}</p>`:''}</div>`+padRace(v);
     }
     else if(v.s==='choose')body=`<div class="msg" style="margin:0"><h2 style="font-size:32px">${esc(v.prompt)}</h2></div>${v.targets.map(t=>`<button type="button" class="tgt s${t.seat}" data-t="${t.id}"><span>${esc(t.name)}</span><span>${t.score}</span></button>`).join('')}`;
     el.innerHTML=top+`<div class="body">${body}</div>`;
+    this.runTimer(v);
     if(v.fx&&v.fx.id!==this.lastFx){this.lastFx=v.fx.id;if(v.fx.kind==='pie'){const o=document.createElement('div');o.className='ovl splat';el.appendChild(o);setTimeout(()=>o.remove(),2700)}}
   }
   renderToddler(v){
